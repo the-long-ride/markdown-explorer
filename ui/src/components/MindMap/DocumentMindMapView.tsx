@@ -109,13 +109,22 @@ export function DocumentMindMapView({
   );
 
   const [camera, setCamera] = useState<MindMapCamera>(() => initialGraphState?.camera ?? computeFitCamera(layout.bounds, viewportSize));
+  const layoutBoundsRef = useRef(layout.bounds);
+  layoutBoundsRef.current = layout.bounds;
+  const pendingInitialFitRef = useRef(!initialGraphState?.camera);
 
   useEffect(() => {
     const el = boardRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     const updateSize = () => {
       const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) setViewportSize({ width: rect.width, height: rect.height });
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const size = { width: rect.width, height: rect.height };
+      setViewportSize(size);
+      if (pendingInitialFitRef.current) {
+        pendingInitialFitRef.current = false;
+        setCamera(computeFitCamera(layoutBoundsRef.current, size));
+      }
     };
     updateSize();
     const observer = new ResizeObserver(updateSize);

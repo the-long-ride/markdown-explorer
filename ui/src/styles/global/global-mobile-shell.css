@@ -105,6 +105,7 @@
 .app--mobile-web .desktop-tabbar__document-actions,
 .app--mobile-web .desktop-tabbar__window-controls,
 .app--mobile-web .web-demo-nav,
+.app--mobile-web .content-tabs-wrap,
 .app--mobile-web .content-tabs {
   display: none !important;
 }
@@ -479,6 +480,7 @@
 .app--tablet-web .bookmark-item__menu {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }
 
 .app--mobile-web .content-tab__menu-btn,

@@ -1,3 +1,4 @@
+import { getMobileTranslations } from '../../mobile/mobileTranslations';
 import { useState, useCallback, useEffect, useMemo, useRef, memo } from 'react';
 import type { FolderNode, MdFile } from '../../types';
 import { FolderIcon, FolderChevronIcon, MoreVerticalIcon } from '../shared/icons';
@@ -129,11 +130,12 @@ function FolderNodeViewImpl({
       subtitle: node.path,
       language: entry.language,
       itemActionsLabel,
+      primaryLabel: getMobileTranslations(entry.language).actionSheet[isOpen ? 'collapseFolder' : 'expandFolder'],
       canMenu,
       onPrimary: toggle,
       onOpenMenu: () => onRequestItemMenu?.({ kind: 'folder', path: node.path, anchor: menuBtn || targetEl }),
     }));
-  }), [canRequestItemMenu, entry.language, itemActionsLabel, node.name, node.path, onRequestItemMenu, toggle]);
+  }), [canRequestItemMenu, entry.language, isOpen, itemActionsLabel, node.name, node.path, onRequestItemMenu, toggle]);
 
   return (
     <div

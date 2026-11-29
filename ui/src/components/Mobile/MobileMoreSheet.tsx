@@ -1,6 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { DEFAULT_FALLBACK_STARS, useGitHubStars } from '../../hooks/useGitHubStars';
 import { getMobileTranslations } from '../../mobile/mobileTranslations';
+import { createTouchRowHoldHandlers } from '../../mobile/touchContextMenus';
+import { requestOpenTouchActionSheet } from '../../mobile/useTouchHoldHelp';
 import { resolveWebsitePageUrl } from '../Topbar/WebDemoNavActions';
 import {
   ChevronLeftIcon,
@@ -42,6 +44,8 @@ export interface MobileMoreSheetProps {
   onClose: () => void;
   onSelectTab: (id: string) => void;
   onNewTab: () => void;
+  onCloseTab?: (id: string) => void;
+  closeTabLabel?: string;
   onBack: () => void;
   onForward: () => void;
   onRefresh: () => void;
@@ -70,6 +74,8 @@ export function MobileMoreSheet({
   onClose,
   onSelectTab,
   onNewTab,
+  onCloseTab,
+  closeTabLabel,
   onBack,
   onForward,
   onRefresh,
@@ -161,16 +167,14 @@ export function MobileMoreSheet({
             </div>
             <div className="mobile-more-sheet__tabs">
               {tabs.map((tab) => (
-                <button
+                <MobileMoreTabButton
                   key={tab.id}
-                  type="button"
-                  data-help-id="row-tab"
-                  data-help-title={tab.label}
-                  className={`mobile-more-sheet__tab${tab.active ? ' is-active' : ''}`}
-                  onClick={() => runAndClose(() => onSelectTab(tab.id))}
-                >
-                  <span className="mobile-more-sheet__tab-label">{tab.label}</span>
-                </button>
+                  tab={tab}
+                  closeLabel={closeTabLabel}
+                  switchLabel={getMobileTranslations(language).actionSheet.switchToTab}
+                  onSelect={() => runAndClose(() => onSelectTab(tab.id))}
+                  onCloseTab={onCloseTab ? () => runAndClose(() => onCloseTab(tab.id)) : undefined}
+                />
               ))}
             </div>
           </div>
@@ -259,5 +263,41 @@ export function MobileMoreSheet({
         </div>
       </section>
     </div>
+  );
+}
+
+interface MobileMoreTabButtonProps {
+  tab: MobileMoreTabItem;
+  closeLabel?: string;
+  switchLabel: string;
+  onSelect: () => void;
+  onCloseTab?: () => void;
+}
+
+function MobileMoreTabButton({ tab, closeLabel = 'Close tab', switchLabel, onSelect, onCloseTab }: MobileMoreTabButtonProps) {
+  const touchHold = useMemo(() => createTouchRowHoldHandlers(() => {
+    requestOpenTouchActionSheet({
+      title: tab.label,
+      helpId: 'row-tab',
+      items: [
+        { id: 'activate-tab', label: switchLabel, onSelect },
+        ...(onCloseTab ? [{ id: 'close-tab', label: closeLabel, tone: 'danger' as const, onSelect: onCloseTab }] : []),
+      ],
+    });
+  }), [closeLabel, onCloseTab, onSelect, switchLabel, tab.label]);
+
+  return (
+    <button
+      type="button"
+      data-touch-menu-row="true"
+      className={`mobile-more-sheet__tab${tab.active ? ' is-active' : ''}`}
+      onClick={onSelect}
+      onPointerDown={touchHold.onPointerDown}
+      onPointerMove={touchHold.onPointerMove}
+      onPointerUp={touchHold.onPointerUp}
+      onPointerCancel={touchHold.onPointerCancel}
+    >
+      <span className="mobile-more-sheet__tab-label">{tab.label}</span>
+    </button>
   );
 }

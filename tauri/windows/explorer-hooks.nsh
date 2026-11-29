@@ -113,6 +113,20 @@ FunctionEnd
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
+  ; Silent/passive uninstalls skip the confirm page checkbox, so accept the same
+  ; opt-in flag as the Electron uninstaller to remove all app data.
+  Push $R0
+  ClearErrors
+  ${GetOptions} $CMDLINE "--delete-app-data" $R0
+  ${IfNot} ${Errors}
+    StrCpy $DeleteAppDataCheckboxState 1
+  ${EndIf}
+  ClearErrors
+  ${GetOptions} $CMDLINE "/DELETEAPPDATA" $R0
+  ${IfNot} ${Errors}
+    StrCpy $DeleteAppDataCheckboxState 1
+  ${EndIf}
+  Pop $R0
   Delete "$DESKTOP\Markdown Explorer.lnk"
   Delete "$SMPROGRAMS\Markdown Explorer\Markdown Explorer.lnk"
   RMDir "$SMPROGRAMS\Markdown Explorer"

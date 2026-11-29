@@ -26,6 +26,7 @@ export const mobileMindMapCoverageManifest: Record<string, string[]> = {
   'ui/src/mobile/mobileTranslations.ts': ['tests/contracts/translations-coverage.test.ts', 'tests/unit/ui/mobile-shell.test.tsx'],
   'ui/src/mobile/swipeNavigation.ts': ['tests/unit/ui/swipe-navigation.test.ts'],
   'ui/src/mobile/touchContextMenus.ts': ['tests/unit/ui/mindmap-history.test.tsx'],
+  'ui/src/mobile/touchReleaseClickGuard.ts': ['tests/unit/ui/touch-help.test.tsx'],
   'ui/src/mobile/touchGuideStorage.ts': ['tests/unit/ui/touch-guide-modal.test.tsx'],
   'ui/src/mobile/useTouchHoldHelp.ts': ['tests/unit/ui/touch-help.test.tsx'],
   'ui/src/mobile/viewportMode.ts': ['tests/unit/ui/mobile-viewport.test.tsx'],

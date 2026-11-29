@@ -151,6 +151,11 @@ Var ME_UnCleanAppDataCheckbox
   ${IfNot} ${Errors}
     StrCpy $ME_UnCleanAppData "${BST_CHECKED}"
   ${EndIf}
+  ClearErrors
+  ${GetOptions} $R0 "/DELETEAPPDATA" $R1
+  ${IfNot} ${Errors}
+    StrCpy $ME_UnCleanAppData "${BST_CHECKED}"
+  ${EndIf}
 !macroend
 !endif
 
@@ -179,6 +184,7 @@ Var ME_UnCleanAppDataCheckbox
         RMDir /r "$APPDATA\${APP_PACKAGE_NAME}"
       !endif
       RMDir /r "$APPDATA\markdown-explorer"
+      RMDir /r "$APPDATA\markdown-explorer-dev"
 
       RMDir /r "$LOCALAPPDATA\${APP_FILENAME}"
       !ifdef APP_PRODUCT_FILENAME

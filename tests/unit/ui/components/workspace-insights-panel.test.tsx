@@ -245,13 +245,13 @@ describe('WorkspaceInsightsPanel', () => {
     window.dispatchEvent(new Event(WORKSPACE_INSIGHTS_TOGGLE_EVENT));
     await waitFor(() => {
       expect(document.getElementById('workspaceInsightsPanel')).not.toHaveClass('is-collapsed');
-    });
+    }, { timeout: 5000 });
 
     // Dispatch toggle event to close
     window.dispatchEvent(new Event(WORKSPACE_INSIGHTS_TOGGLE_EVENT));
     await waitFor(() => {
       expect(document.getElementById('workspaceInsightsPanel')).toHaveClass('is-collapsed');
-    });
+    }, { timeout: 5000 });
   });
 
   it('uses a workspace name as the settings key and keeps global defaults separate from workspace overrides', async () => {

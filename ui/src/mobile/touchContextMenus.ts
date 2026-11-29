@@ -1,4 +1,5 @@
 import type { PointerEvent as ReactPointerEvent } from 'react';
+import { suppressTouchReleaseClick } from './touchReleaseClickGuard';
 import { getTranslations } from '../contexts/translations';
 import { getMobileTranslations } from './mobileTranslations';
 import {
@@ -58,13 +59,13 @@ export function buildTabTouchSheet({
   onOpenMenu,
   onClose,
 }: TabTouchSheetArgs): TouchActionSheetRequest {
-  const { moreActions } = getMobileTranslations(language).actionSheet;
+  const { moreActions, switchToTab } = getMobileTranslations(language).actionSheet;
   return {
     title: label,
-    subtitle,
+    subtitle: subtitle && subtitle !== label ? subtitle : undefined,
     helpId: 'row-tab',
     items: [
-      { id: 'activate-tab', label, onSelect },
+      { id: 'activate-tab', label: switchToTab, onSelect },
       { id: 'tab-menu', label: moreActions, onSelect: onOpenMenu },
       { id: 'close-tab', label: closeLabel, tone: 'danger', onSelect: onClose },
     ],
@@ -76,6 +77,7 @@ export interface TreeRowTouchSheetArgs {
   subtitle?: string;
   language?: string;
   itemActionsLabel?: string;
+  primaryLabel?: string;
   canMenu: boolean;
   onPrimary: () => void;
   onOpenMenu: () => void;
@@ -85,20 +87,20 @@ export function buildTreeRowTouchSheet({
   label,
   subtitle,
   language,
-  itemActionsLabel,
+  primaryLabel,
   canMenu,
   onPrimary,
   onOpenMenu,
 }: TreeRowTouchSheetArgs): TouchActionSheetRequest {
-  const { moreActions } = getMobileTranslations(language).actionSheet;
+  const { moreActions, open } = getMobileTranslations(language).actionSheet;
   return {
     title: label,
-    subtitle,
+    subtitle: subtitle && subtitle !== label ? subtitle : undefined,
     helpId: 'row-file',
     items: [
-      { id: 'open-entry', label, onSelect: onPrimary },
+      { id: 'open-entry', label: primaryLabel || open, onSelect: onPrimary },
       ...(canMenu
-        ? [{ id: 'entry-actions', label: itemActionsLabel?.replace('{name}', label) || moreActions, onSelect: onOpenMenu }]
+        ? [{ id: 'entry-actions', label: moreActions, onSelect: onOpenMenu }]
         : []),
     ],
   };
@@ -159,6 +161,7 @@ export function createTouchRowHoldHandlers(onOpen: (target: HTMLElement) => void
         }
       };
       hold.target.addEventListener('click', swallowClick, { capture: true, once: true });
+      suppressTouchReleaseClick(event.clientX, event.clientY);
       onOpen(hold.target);
     },
     onPointerCancel: cancel,
@@ -345,6 +348,7 @@ export function attachDocumentTouchActionSheets(args: DocumentTouchActionSheetAr
     };
     body.addEventListener('click', swallowClick, { capture: true, once: true });
     window.setTimeout(() => body.removeEventListener('click', swallowClick, true), 500);
+    suppressTouchReleaseClick(event.clientX, event.clientY);
     requestOpenTouchActionSheet(sheet);
   };
 

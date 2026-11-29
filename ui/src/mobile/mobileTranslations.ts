@@ -27,6 +27,7 @@ export interface MobileTranslations {
     helpButton: string; close: string; headingCategory: string; copyHeadingLink: string;
     bookmarkHeading: string; toggleSection: string; tableCategory: string; copyTable: string; openChart: string;
     moreActions: string; rowActions: string; linkCategory: string; mediaCategory: string; codeCategory: string; mathCategory: string;
+    open: string; switchToTab: string; expandFolder: string; collapseFolder: string;
   };
 }
 
@@ -61,6 +62,7 @@ export const MOBILE_TRANSLATIONS: Record<AppLanguage, MobileTranslations> = {
       helpButton: 'Help', close: 'Close actions', headingCategory: 'Heading', copyHeadingLink: 'Copy heading link',
       bookmarkHeading: 'Bookmark heading', toggleSection: 'Collapse / Expand section', tableCategory: 'Data Table', copyTable: 'Copy table', openChart: 'Open Chart',
       moreActions: 'More actions', rowActions: '{name} actions', linkCategory: 'Link', mediaCategory: 'Image / Diagram', codeCategory: 'Code', mathCategory: 'Math',
+      open: 'Open', switchToTab: 'Switch to tab', expandFolder: 'Expand folder', collapseFolder: 'Collapse folder',
     },
   },
   vi: {
@@ -93,6 +95,7 @@ export const MOBILE_TRANSLATIONS: Record<AppLanguage, MobileTranslations> = {
       helpButton: 'Trợ giúp', close: 'Đóng thao tác', headingCategory: 'Tiêu đề', copyHeadingLink: 'Sao chép liên kết tiêu đề',
       bookmarkHeading: 'Đánh dấu tiêu đề', toggleSection: 'Thu gọn / Mở rộng mục', tableCategory: 'Bảng dữ liệu', copyTable: 'Sao chép bảng', openChart: 'Mở biểu đồ',
       moreActions: 'Thêm thao tác', rowActions: 'Thao tác cho {name}', linkCategory: 'Liên kết', mediaCategory: 'Hình ảnh / Sơ đồ', codeCategory: 'Mã nguồn', mathCategory: 'Công thức',
+      open: 'Mở', switchToTab: 'Chuyển đến tab', expandFolder: 'Mở rộng thư mục', collapseFolder: 'Thu gọn thư mục',
     },
   },
   fr: {
@@ -125,6 +128,7 @@ export const MOBILE_TRANSLATIONS: Record<AppLanguage, MobileTranslations> = {
       helpButton: 'Aide', close: 'Fermer les actions', headingCategory: 'Titre', copyHeadingLink: 'Copier le lien du titre',
       bookmarkHeading: 'Ajouter aux signets', toggleSection: 'Réduire / Développer la section', tableCategory: 'Tableau de données', copyTable: 'Copier le tableau', openChart: 'Ouvrir le graphique',
       moreActions: 'Plus d’actions', rowActions: 'Actions pour {name}', linkCategory: 'Lien', mediaCategory: 'Image / Diagramme', codeCategory: 'Code', mathCategory: 'Formule',
+      open: 'Ouvrir', switchToTab: 'Afficher l’onglet', expandFolder: 'Déplier le dossier', collapseFolder: 'Replier le dossier',
     },
   },
   es: {
@@ -157,6 +161,7 @@ export const MOBILE_TRANSLATIONS: Record<AppLanguage, MobileTranslations> = {
       helpButton: 'Ayuda', close: 'Cerrar acciones', headingCategory: 'Encabezado', copyHeadingLink: 'Copiar enlace del título',
       bookmarkHeading: 'Guardar marcador', toggleSection: 'Contraer / Expandir sección', tableCategory: 'Tabla de datos', copyTable: 'Copiar tabla', openChart: 'Abrir gráfico',
       moreActions: 'Más acciones', rowActions: 'Acciones de {name}', linkCategory: 'Enlace', mediaCategory: 'Imagen / Diagrama', codeCategory: 'Código', mathCategory: 'Fórmula',
+      open: 'Abrir', switchToTab: 'Ir a la pestaña', expandFolder: 'Expandir carpeta', collapseFolder: 'Contraer carpeta',
     },
   },
   zh: {
@@ -189,6 +194,7 @@ export const MOBILE_TRANSLATIONS: Record<AppLanguage, MobileTranslations> = {
       helpButton: '帮助', close: '关闭操作菜单', headingCategory: '标题', copyHeadingLink: '复制标题链接',
       bookmarkHeading: '收藏该标题', toggleSection: '折叠 / 展开章节', tableCategory: '数据表格', copyTable: '复制表格', openChart: '打开图表',
       moreActions: '更多操作', rowActions: '{name} 的操作', linkCategory: '链接', mediaCategory: '图片 / 图表', codeCategory: '代码', mathCategory: '公式',
+      open: '打开', switchToTab: '切换到此标签', expandFolder: '展开文件夹', collapseFolder: '折叠文件夹',
     },
   },
   no: {
@@ -221,6 +227,7 @@ export const MOBILE_TRANSLATIONS: Record<AppLanguage, MobileTranslations> = {
       helpButton: 'Hjelp', close: 'Lukk handlinger', headingCategory: 'Overskrift', copyHeadingLink: 'Kopier overskriftslenke',
       bookmarkHeading: 'Bokmerk overskrift', toggleSection: 'Skjul / Utvid seksjon', tableCategory: 'Datatabell', copyTable: 'Kopier tabell', openChart: 'Åpne diagram',
       moreActions: 'Flere handlinger', rowActions: 'Handlinger for {name}', linkCategory: 'Lenke', mediaCategory: 'Bilde / Diagram', codeCategory: 'Kode', mathCategory: 'Matematikk',
+      open: 'Åpne', switchToTab: 'Bytt til fanen', expandFolder: 'Utvid mappen', collapseFolder: 'Skjul mappen',
     },
   },
   ja: {
@@ -253,6 +260,7 @@ export const MOBILE_TRANSLATIONS: Record<AppLanguage, MobileTranslations> = {
       helpButton: 'ヘルプ', close: '操作を閉じる', headingCategory: '見出し', copyHeadingLink: '見出しリンクをコピー',
       bookmarkHeading: '見出しをブックマーク', toggleSection: 'セクションを開閉', tableCategory: 'データ表', copyTable: '表をコピー', openChart: 'チャートを開く',
       moreActions: 'その他の操作', rowActions: '{name} の操作', linkCategory: 'リンク', mediaCategory: '画像 / 図表', codeCategory: 'コード', mathCategory: '数式',
+      open: '開く', switchToTab: 'このタブに切り替え', expandFolder: 'フォルダーを展開', collapseFolder: 'フォルダーを折りたたむ',
     },
   },
   ko: {
@@ -285,6 +293,7 @@ export const MOBILE_TRANSLATIONS: Record<AppLanguage, MobileTranslations> = {
       helpButton: '도움말', close: '작업 닫기', headingCategory: '제목', copyHeadingLink: '제목 링크 복사',
       bookmarkHeading: '제목 북마크', toggleSection: '섹션 접기 / 펼치기', tableCategory: '데이터 표', copyTable: '표 복사', openChart: '차트 열기',
       moreActions: '추가 작업', rowActions: '{name} 작업', linkCategory: '링크', mediaCategory: '이미지 / 다이어그램', codeCategory: '코드', mathCategory: '수식',
+      open: '열기', switchToTab: '이 탭으로 전환', expandFolder: '폴더 펼치기', collapseFolder: '폴더 접기',
     },
   },
   ru: {
@@ -317,6 +326,7 @@ export const MOBILE_TRANSLATIONS: Record<AppLanguage, MobileTranslations> = {
       helpButton: 'Справка', close: 'Закрыть действия', headingCategory: 'Заголовок', copyHeadingLink: 'Копировать ссылку заголовка',
       bookmarkHeading: 'Добавить в закладки', toggleSection: 'Свернуть / Развернуть раздел', tableCategory: 'Таблица данных', copyTable: 'Копировать таблицу', openChart: 'Открыть диаграмму',
       moreActions: 'Другие действия', rowActions: 'Действия для {name}', linkCategory: 'Ссылка', mediaCategory: 'Изображение / Схема', codeCategory: 'Код', mathCategory: 'Формула',
+      open: 'Открыть', switchToTab: 'Перейти на вкладку', expandFolder: 'Развернуть папку', collapseFolder: 'Свернуть папку',
     },
   },
 };

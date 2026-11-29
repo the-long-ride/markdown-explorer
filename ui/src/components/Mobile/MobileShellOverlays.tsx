@@ -103,6 +103,8 @@ export function MobileShellOverlays({
         onClose={shell.closeMobileMore}
         onSelectTab={shell.onSelectMoreTab}
         onNewTab={shell.onNewMoreTab}
+        onCloseTab={shell.onCloseMoreTab}
+        closeTabLabel={shell.closeTabLabel}
         onBack={onBack}
         onForward={onForward}
         onRefresh={onRefresh}

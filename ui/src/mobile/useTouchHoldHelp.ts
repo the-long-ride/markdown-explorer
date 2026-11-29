@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { resolveHelpEntry, type HelpRegistryEntry } from './helpRegistry';
 import { getMobileTranslations } from './mobileTranslations';
+import { suppressTouchReleaseClick } from './touchReleaseClickGuard';
 
 export const TOUCH_HOLD_CHARGE_MS = 120;
 export const TOUCH_HOLD_ARMED_MS = 450;
@@ -66,7 +67,7 @@ function resolveHelpTarget(rawTarget: EventTarget | null): HTMLElement | null {
   if (!candidate) return null;
 
   const isRowWithoutHelpId = !candidate.hasAttribute('data-help-id')
-    && candidate.matches('[data-touch-menu-row="true"], .content-tab, .desktop-tab, .file-node, .tree-folder__header');
+    && candidate.matches('[data-touch-menu-row="true"], .content-tab, .desktop-tab, .file-node, .tree-folder__header, .mobile-more-sheet__tab');
   if (isRowWithoutHelpId) return null;
 
   return candidate;
@@ -196,6 +197,7 @@ export function useTouchHoldHelp({ enabled, language }: TouchHoldHelpArgs): Touc
       if (!wasArmed) return;
 
       suppressedClickRef.current = { target, expiresAt: Date.now() + 800 };
+      suppressTouchReleaseClick(event.clientX, event.clientY);
       openHelpById(
         target.getAttribute('data-help-id'),
         extractFallbackTitle(target),

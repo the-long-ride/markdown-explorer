@@ -203,7 +203,7 @@ export function App() {
   const baseModalBlocked = Boolean(searchOpen || findOpen || settingsOpen || modalOpen || workspaceSelectionConfirmOpen || pendingDroppedPath !== null);
   const mobileShell = useMobileShellIntegration({
     scrollRef, isTabView, tabs, activeTabId, activateTab, createNewWorkspaceTab,
-    back, forward, canGoBack, canGoForward, hasModalOpen: baseModalBlocked,
+    back, forward, canGoBack, canGoForward, hasModalOpen: baseModalBlocked, closeTab,
   });
 
   const handleAgreeTerms = useCallback(() => {

@@ -344,8 +344,10 @@
   font-weight: 700;
   color: var(--tx);
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
 }
 
 .touch-action-sheet__subtitle {
@@ -411,4 +413,100 @@
 .touch-action-sheet__item.is-danger {
   color: var(--danger);
   border-color: color-mix(in srgb, var(--danger) 42%, var(--bd-s));
+}
+
+/* ── Touch gesture & layout fixes (phone/tablet web) ─────────── */
+.app--mobile-web .content__scroll,
+.app--tablet-web .content__scroll {
+  touch-action: pan-y pinch-zoom;
+}
+
+.app--mobile-web.app--has-thumb-dock .mindmap-minimap {
+  bottom: calc(var(--mobile-dock-h, 54px) + 14px + env(safe-area-inset-bottom, 0px));
+}
+
+.mindmap-view--split.is-mobile .mindmap-minimap {
+  display: none;
+}
+
+.app--tablet-web .topbar__logo-text-group {
+  display: none;
+}
+
+.app--tablet-web .topbar__breadcrumb-container {
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.app--tablet-web .topbar__actions {
+  flex-shrink: 0;
+}
+
+.mindmap-view--split.is-mobile .mindmap-reader--split.is-mobile {
+  flex-basis: 70%;
+  height: 70%;
+  max-height: 70dvh;
+}
+
+/* Phone graph: one scrollable control strip instead of three stacked boxes */
+.mindmap-view.is-mobile .mindmap-hud {
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  pointer-events: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+.mindmap-view.is-mobile .mindmap-hud::-webkit-scrollbar {
+  display: none;
+}
+
+.mindmap-view.is-mobile .mindmap-hud__group {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+/* Phone split reader: keep the section bar on a single scrollable row */
+.mindmap-reader--split.is-mobile .mindmap-reader__header {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  padding: 8px 10px;
+  scrollbar-width: none;
+}
+
+.mindmap-reader--split.is-mobile .mindmap-reader__header::-webkit-scrollbar {
+  display: none;
+}
+
+.mindmap-reader--split.is-mobile .mindmap-reader__nav,
+.mindmap-reader--split.is-mobile .mindmap-reader__actions {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+/* Long localized dock labels wrap to two lines instead of being cut off */
+.app--mobile-web .mobile-thumb-dock__label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Focus Mode exit stays easy to find and tap on touch screens */
+.app--mobile-web .exit-focus-btn,
+.app--tablet-web .exit-focus-btn {
+  top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+  right: 10px !important;
+  width: 40px;
+  height: 40px;
+  opacity: 0.9;
+  color: var(--tx);
 }

@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { resolveHelpEntry } from '../../../ui/src/mobile/helpRegistry';
 import { useTouchHoldHelp } from '../../../ui/src/mobile/useTouchHoldHelp';
+import { clearTouchReleaseClickGuard, suppressTouchReleaseClick, TOUCH_RELEASE_CLICK_WINDOW_MS } from '../../../ui/src/mobile/touchReleaseClickGuard';
 import { TouchHelpArmedPill, TouchHelpDialog } from '../../../ui/src/components/Mobile/TouchHelpDialog';
 import {
   OPEN_TOUCH_ACTION_SHEET_EVENT,
@@ -331,5 +332,57 @@ describe('useTouchHoldHelp, TouchHelpDialog & TouchActionSheet', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try Action' }));
     expect(onMoreActionClick).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('What it does')).toBeNull();
+  });
+});
+
+describe('touchReleaseClickGuard', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    clearTouchReleaseClickGuard();
+  });
+
+  afterEach(() => {
+    clearTouchReleaseClickGuard();
+    vi.useRealTimers();
+  });
+
+  test('swallows one click near the release point and leaves other clicks alone', () => {
+    const onClick = vi.fn();
+    const el = document.createElement('button');
+    el.addEventListener('click', onClick);
+    document.body.appendChild(el);
+
+    suppressTouchReleaseClick(100, 200);
+    fireEvent.click(el, { clientX: 300, clientY: 200 });
+    expect(onClick).toHaveBeenCalledTimes(1);
+    fireEvent.click(el, { clientX: 105, clientY: 198 });
+    expect(onClick).toHaveBeenCalledTimes(1);
+    fireEvent.click(el, { clientX: 105, clientY: 198 });
+    expect(onClick).toHaveBeenCalledTimes(2);
+
+    suppressTouchReleaseClick(100, 200);
+    act(() => { vi.advanceTimersByTime(TOUCH_RELEASE_CLICK_WINDOW_MS + 50); });
+    fireEvent.click(el, { clientX: 100, clientY: 200 });
+    expect(onClick).toHaveBeenCalledTimes(3);
+
+    suppressTouchReleaseClick(100, 200);
+    fireEvent.pointerDown(el, { clientX: 100, clientY: 200 });
+    fireEvent.click(el, { clientX: 100, clientY: 200 });
+    expect(onClick).toHaveBeenCalledTimes(4);
+    el.remove();
+  });
+
+  test('the release click landing on the new Help backdrop does not dismiss the dialog', () => {
+    const { container } = render(<TouchHelpHarness onFilesClick={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Close actions' }));
+    const filesBtn = screen.getByRole('button', { name: 'Files' });
+    fireEvent.pointerDown(filesBtn, { pointerId: 21, clientX: 60, clientY: 120, pointerType: 'touch' });
+    act(() => { vi.advanceTimersByTime(500); });
+    fireEvent.pointerUp(filesBtn, { pointerId: 21, clientX: 60, clientY: 120, pointerType: 'touch' });
+
+    const backdrop = (container.ownerDocument.querySelector('.touch-help-dialog__backdrop')) as HTMLElement;
+    expect(backdrop).toBeTruthy();
+    fireEvent.click(backdrop, { clientX: 60, clientY: 120 });
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 });

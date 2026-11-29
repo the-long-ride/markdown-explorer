@@ -106,6 +106,11 @@ describe('Windows Explorer installer integration', () => {
     expect(hooks).toContain('$TEMP\\markdown-explorer-updater');
     expect(hooks).toContain('$TEMP\\markdown-explorer-external-open');
     expect(hooks).toContain('Function un.RemoveTempEntries');
+    expect(hooks).toContain('${GetOptions} $CMDLINE "--delete-app-data" $R0');
+    expect(hooks).toContain('${GetOptions} $CMDLINE "/DELETEAPPDATA" $R0');
+    expect(hooks).toContain('StrCpy $DeleteAppDataCheckboxState 1');
+    expect(electronHooks).toContain('/DELETEAPPDATA');
+    expect(electronHooks).toContain('$APPDATA\\markdown-explorer-dev');
 
     const electronMain = readFileSync(resolve(root, 'electron/main.js'), 'utf8');
     expect(electronMain).toContain('markdown-explorer-v8-cache');

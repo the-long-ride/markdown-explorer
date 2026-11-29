@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useAppState } from '../contexts/AppStateContext';
+import { getTranslations } from '../contexts/translations';
 import { isMarkdownEditingAvailable } from '../editor/editingFeature';
 import { supportsWorkspaceInsights } from '../insights/runtimeCapabilities';
 import type { DesktopTab } from '../desktop/types';
@@ -34,6 +35,7 @@ export interface MobileShellIntegrationArgs {
   canGoBack: boolean;
   canGoForward: boolean;
   hasModalOpen: boolean;
+  closeTab?: (id: string) => void;
 }
 
 export function useMobileShellIntegration({
@@ -48,6 +50,7 @@ export function useMobileShellIntegration({
   canGoBack,
   canGoForward,
   hasModalOpen,
+  closeTab,
 }: MobileShellIntegrationArgs) {
   const {
     state,
@@ -55,6 +58,7 @@ export function useMobileShellIntegration({
     toggleSidebar,
     toggleToc,
     activateContentTab,
+    closeContentTab,
   } = useAppState();
   const currentLang = state.settings.language || 'en';
   const viewport = useMobileWebViewport(state.appRuntime);
@@ -256,6 +260,11 @@ export function useMobileShellIntegration({
     else activateContentTab(id);
   }, [activateContentTab, activateTab, isTabView]);
 
+  const handleCloseMoreTab = useCallback((id: string) => {
+    if (isTabView) closeTab?.(id);
+    else closeContentTab(id);
+  }, [closeContentTab, closeTab, isTabView]);
+
   const handleNewMoreTab = useCallback(() => {
     if (isTabView) createNewWorkspaceTab();
     else handleToggleDrawer('files');
@@ -297,6 +306,8 @@ export function useMobileShellIntegration({
     onSelectDocumentMode: handleSelectDocumentMode,
     onSelectMoreTab: handleSelectMoreTab,
     onNewMoreTab: handleNewMoreTab,
+    onCloseMoreTab: handleCloseMoreTab,
+    closeTabLabel: getTranslations(currentLang).tooltips.closeTab,
     closeDrawers: useCallback(() => {
       if (!state.sidebarCollapsed) dispatch({ type: 'SET_SIDEBAR_COLLAPSED', collapsed: true });
       if (!state.tocCollapsed) toggleToc();
