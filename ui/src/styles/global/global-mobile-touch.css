@@ -1,0 +1,414 @@
+/* ============================================================
+   Mobile & Touch Gestures, Help Dialog, Guide Modal & Sheets
+   Uses semantic theme tokens exclusively across all themes.
+   ============================================================ */
+
+/* ── Touch Hold Charging & Armed Visual Ring ─────────────────── */
+.is-hold-charging {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--accent-dim);
+  transition: box-shadow 0.18s ease, outline-color 0.18s ease;
+}
+
+.is-hold-armed {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.touch-help-armed-pill {
+  position: fixed;
+  left: clamp(72px, var(--armed-pill-x, 50%), calc(100vw - 72px));
+  top: max(54px, calc(var(--armed-pill-y, 50%) - 44px));
+  transform: translate(-50%, -100%);
+  z-index: var(--z-tooltip);
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: var(--stroke-w) solid var(--accent);
+  background: var(--dialog-surface, var(--bg-e));
+  color: var(--accent-text);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--sh-md);
+}
+
+/* ── Guarded Horizontal Swipe Edge Indicator ─────────────────── */
+.swipe-edge-indicator {
+  position: fixed;
+  top: 50%;
+  z-index: var(--z-floating);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: var(--stroke-w) solid var(--bd-x);
+  border-radius: 999px;
+  background: var(--dialog-surface, var(--bg-e));
+  color: var(--tx2);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+  box-shadow: var(--sh-md);
+  opacity: clamp(0.25, var(--swipe-progress, 0.5), 1);
+}
+
+.swipe-edge-indicator--back {
+  left: 12px;
+  transform: translate(calc((var(--swipe-progress, 0) - 0.35) * 18px), -50%);
+}
+
+.swipe-edge-indicator--forward {
+  right: 12px;
+  transform: translate(calc((0.35 - var(--swipe-progress, 0)) * 18px), -50%);
+}
+
+.swipe-edge-indicator.is-ready {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent-text);
+}
+
+/* ── Touch Guide Modal (First-Open & 14-Day Inactivity) ──────── */
+.touch-guide-modal__backdrop,
+.touch-help-dialog__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--modal-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.touch-help-dialog__backdrop {
+  z-index: calc(var(--z-modal-overlay) + 10);
+}
+
+.touch-guide-modal,
+.touch-help-dialog {
+  width: min(460px, 100%);
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: var(--stroke-w) solid var(--bd-x);
+  border-radius: var(--r-lg);
+  background: var(--dialog-surface, var(--bg-e));
+  color: var(--tx);
+  box-shadow: var(--sh-lg);
+  overflow-y: auto;
+}
+
+.touch-guide-modal__header,
+.touch-help-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: var(--stroke-w) solid var(--bd);
+}
+
+.touch-guide-modal__title,
+.touch-help-dialog__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--tx);
+}
+
+.touch-guide-modal__subtitle {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--tx2);
+}
+
+.touch-guide-modal__gestures {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.touch-guide-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: var(--stroke-w) solid var(--bd-s);
+  border-radius: var(--r-md);
+  background: var(--bg-s);
+}
+
+.touch-guide-card__badge {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--accent-dim);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.touch-guide-card__title {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tx);
+}
+
+.touch-guide-card__desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--tx2);
+}
+
+.touch-guide-practice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.touch-guide-practice__label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tx2);
+}
+
+.touch-guide-practice-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: var(--stroke-w) dashed var(--accent);
+  border-radius: var(--r-md);
+  background: var(--accent-dim);
+  color: var(--accent-text);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.touch-guide-practice-btn.is-practice-done {
+  border-style: solid;
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 14%, var(--bg-s));
+  color: var(--tx);
+}
+
+.touch-guide-modal__footer,
+.touch-help-dialog__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: var(--stroke-w) solid var(--bd);
+}
+
+.touch-guide-modal__note {
+  margin: 0;
+  flex: 1 1 auto;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--tx2);
+}
+
+.touch-guide-modal__confirm,
+.touch-help-dialog__got-it,
+.touch-help-dialog__try {
+  min-height: 36px;
+  padding: 0 14px;
+}
+
+/* ── Touch Help Dialog ───────────────────────────────────────── */
+.touch-help-dialog__title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.touch-help-dialog__category {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: var(--r-sm);
+  background: var(--accent-dim);
+  color: var(--accent-text);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.touch-help-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.touch-help-dialog__section {
+  padding: 10px 12px;
+  border: var(--stroke-w) solid var(--bd-s);
+  border-radius: var(--r-md);
+  background: var(--bg-s);
+}
+
+.touch-help-dialog__label {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-text);
+}
+
+.touch-help-dialog__text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--tx);
+}
+
+.touch-help-dialog__footer {
+  justify-content: flex-end;
+}
+
+/* ── Touch Context Action Sheet ──────────────────────────────── */
+.touch-action-sheet__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal-overlay);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--modal-bg);
+}
+
+.touch-action-sheet {
+  width: min(520px, 100%);
+  max-height: 78dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--dialog-surface, var(--bg-e));
+  border-top: var(--stroke-w) solid var(--bd-x);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  box-shadow: var(--sh-lg);
+  color: var(--tx);
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+}
+
+.touch-action-sheet__handle {
+  width: 36px;
+  height: 4px;
+  margin: 8px auto 2px;
+  border-radius: 999px;
+  background: var(--bd-x);
+}
+
+.touch-action-sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px 10px;
+  border-bottom: var(--stroke-w) solid var(--bd);
+}
+
+.touch-action-sheet__heading {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.touch-action-sheet__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--tx);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.touch-action-sheet__subtitle {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--tx2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.touch-action-sheet__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.touch-action-sheet__help-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px;
+  background: var(--accent-dim);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.touch-action-sheet__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px 4px;
+  overflow-y: auto;
+}
+
+.touch-action-sheet__item {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  border: var(--stroke-w) solid var(--bd-s);
+  border-radius: var(--r-md);
+  background: var(--bg-s);
+  color: var(--tx);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.touch-action-sheet__item:hover,
+.touch-action-sheet__item:focus-visible {
+  background: var(--bg-h);
+  border-color: var(--bd-x);
+  outline: none;
+}
+
+.touch-action-sheet__item.is-danger {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 42%, var(--bd-s));
+}

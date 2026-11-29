@@ -9,6 +9,8 @@ import { EXPORT_SCOPE_TRANSLATIONS } from '../../ui/src/contexts/exportScopeTran
 import { INSIGHTS_TRANSLATIONS } from '../../ui/src/contexts/insightsTranslations';
 import { INSIGHTS_UI_TRANSLATIONS } from '../../ui/src/contexts/insightsUiTranslations';
 import { SUPPORT_PROMPT_TRANSLATIONS } from '../../ui/src/contexts/supportPromptTranslations';
+import { MOBILE_TRANSLATIONS } from '../../ui/src/mobile/mobileTranslations';
+import { MINDMAP_TRANSLATIONS } from '../../ui/src/mindmap/mindmapTranslations';
 import { buildAiHelpPrompt } from '../../ui/src/components/Content/UserManualTab';
 
 function verifyObjectKeysRecursive(
@@ -192,6 +194,32 @@ describe('translation coverage across all supported languages', () => {
       expect(SUPPORT_PROMPT_TRANSLATIONS[lang].dontShowAgain).not.toBe(SUPPORT_PROMPT_TRANSLATIONS.en.dontShowAgain);
       expect(SUPPORT_PROMPT_TRANSLATIONS[lang].close).not.toBe(SUPPORT_PROMPT_TRANSLATIONS.en.close);
       expect(SUPPORT_PROMPT_TRANSLATIONS[lang].homeSupportMessage).not.toBe(SUPPORT_PROMPT_TRANSLATIONS.en.homeSupportMessage);
+    }
+  });
+
+  test('MOBILE_TRANSLATIONS contains all keys across all supported languages and is translated outside English', () => {
+    const englishTemplate = MOBILE_TRANSLATIONS.en as unknown as Record<string, unknown>;
+    for (const lang of expectedLanguages) {
+      const localeTranslations = MOBILE_TRANSLATIONS[lang] as unknown as Record<string, unknown>;
+      expect(localeTranslations, `Mobile translations block for "${lang}" must exist`).toBeDefined();
+      verifyObjectKeysRecursive(englishTemplate, localeTranslations, `mobile.${lang}`);
+      if (lang !== 'en') {
+        expect(MOBILE_TRANSLATIONS[lang].touchGuide.title).not.toBe(MOBILE_TRANSLATIONS.en.touchGuide.title);
+        expect(MOBILE_TRANSLATIONS[lang].dock.more).not.toBe(MOBILE_TRANSLATIONS.en.dock.more);
+      }
+    }
+  });
+
+  test('MINDMAP_TRANSLATIONS contains all keys across all supported languages and is translated outside English', () => {
+    const englishTemplate = MINDMAP_TRANSLATIONS.en as unknown as Record<string, unknown>;
+    for (const lang of expectedLanguages) {
+      const localeTranslations = MINDMAP_TRANSLATIONS[lang] as unknown as Record<string, unknown>;
+      expect(localeTranslations, `MindMap translations block for "${lang}" must exist`).toBeDefined();
+      verifyObjectKeysRecursive(englishTemplate, localeTranslations, `mindmap.${lang}`);
+      if (lang !== 'en') {
+        expect(MINDMAP_TRANSLATIONS[lang].graphCards).not.toBe(MINDMAP_TRANSLATIONS.en.graphCards);
+        expect(MINDMAP_TRANSLATIONS[lang].openInPageView).not.toBe(MINDMAP_TRANSLATIONS.en.openInPageView);
+      }
     }
   });
 });

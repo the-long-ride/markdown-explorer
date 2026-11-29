@@ -1,0 +1,231 @@
+.mindmap-spotlight-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--modal-bg) 68%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.mindmap-reader {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+  color: var(--tx);
+  border: 1px solid var(--bd-x);
+  box-shadow: var(--sh-lg);
+  overflow: clip;
+}
+
+.mindmap-reader--spotlight {
+  width: min(740px, 100%);
+  max-height: min(86vh, 880px);
+  border-radius: var(--r-lg);
+}
+
+.mindmap-reader--spotlight.is-mobile {
+  width: 100%;
+  height: 92%;
+  max-height: 92dvh;
+}
+
+.mindmap-reader--split {
+  flex: 0 0 var(--mm-split-pct, 46%);
+  width: var(--mm-split-pct, 46%);
+  height: 100%;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.mindmap-reader--split.is-mobile {
+  flex: 0 0 84%;
+  width: 100%;
+  height: 84%;
+  max-height: 84dvh;
+  border-left: none;
+  border-top: 1px solid var(--bd-x);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+
+.mindmap-split-resizer {
+  flex: 0 0 6px;
+  width: 6px;
+  cursor: col-resize;
+  background: var(--bd);
+  transition: background 140ms ease;
+  touch-action: none;
+}
+
+.mindmap-split-resizer:hover,
+.mindmap-split-resizer:focus-visible {
+  background: var(--accent);
+  outline: none;
+}
+
+.mindmap-reader__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--bd-s);
+  background: var(--bg-e);
+}
+
+.mindmap-reader__nav,
+.mindmap-reader__actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.mindmap-reader__progress {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tx2);
+  padding: 0 4px;
+}
+
+.mindmap-reader__btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--bd-s);
+  background: var(--bg-s);
+  color: var(--tx);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mindmap-reader__btn:hover:not(:disabled) {
+  background: var(--bg-h);
+}
+
+.mindmap-reader__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mindmap-reader__btn--accent {
+  background: var(--accent-dim);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--bd-s));
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.mindmap-reader__close {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--bd);
+  background: transparent;
+  color: var(--tx2);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mindmap-reader__close:hover {
+  background: var(--bg-h);
+  color: var(--tx);
+}
+
+.mindmap-reader__title-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px 8px;
+  border-bottom: 1px solid var(--bd);
+  background: var(--bg-s);
+}
+
+.mindmap-reader__level {
+  padding: 2px 6px;
+  border-radius: var(--r-sm);
+  background: var(--accent-dim);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mindmap-reader__heading {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--tx);
+  margin: 0;
+}
+
+.mindmap-reader__scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 20px 22px;
+}
+
+.mindmap-reader__body {
+  max-width: 100%;
+}
+
+.mindmap-reader__leaves {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--bd-s);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mindmap-reader__leaves-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--tx2);
+}
+
+.mindmap-reader__leaf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mindmap-reader__leaf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--bd-s);
+  background: var(--bg-e);
+  color: var(--tx);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.mindmap-reader__leaf-chip:hover {
+  border-color: var(--accent);
+  background: var(--bg-h);
+}
+
+.mindmap-reader__leaf-badge {
+  padding: 1px 5px;
+  border-radius: var(--r-sm);
+  background: var(--accent-dim);
+  color: var(--accent-text);
+  font-size: 10px;
+  font-weight: 600;
+}

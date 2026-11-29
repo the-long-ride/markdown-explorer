@@ -238,6 +238,20 @@ jobs:
           name: tauri-coverage
           path: lcov.info
 
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build:website-app
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run test:e2e
+
   ci-gate:
     runs-on: ubuntu-latest
     if: always()
@@ -250,6 +264,7 @@ jobs:
       - build
       - tauri
       - tauri-coverage
+      - e2e
     steps:
       - name: Verify required jobs succeeded
         shell: bash
@@ -264,6 +279,7 @@ jobs:
             "build=${{ needs.build.result }}"
             "tauri=${{ needs.tauri.result }}"
             "tauri-coverage=${{ needs['tauri-coverage'].result }}"
+            "e2e=${{ needs.e2e.result }}"
           )
           failed=()
           for status in "${statuses[@]}"; do

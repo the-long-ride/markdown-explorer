@@ -19,6 +19,7 @@ interface ContentEffectsArgs {
   onOpenHtmlModal: (documentHtml: string, trigger: HTMLElement) => void;
   onOpenLinkMenu: (state: LinkContextMenuState) => void;
   onBookmarkContextMenu?: (event: MouseEvent) => boolean;
+  onBookmarkElement?: (target: HTMLElement) => void;
   onActionError: (message: string) => void;
 }
 
@@ -36,6 +37,7 @@ export function useContentEffects({
   onOpenHtmlModal,
   onOpenLinkMenu,
   onBookmarkContextMenu,
+  onBookmarkElement,
   onActionError,
 }: ContentEffectsArgs) {
   const workspaceKey = getWorkspaceScopeKey(state.workspacePath, state.workspaceName);
@@ -70,6 +72,7 @@ export function useContentEffects({
     onOpenHtmlModal,
     onOpenLinkMenu,
     onBookmarkContextMenu,
+    onBookmarkElement,
     onActionError,
   });
 }

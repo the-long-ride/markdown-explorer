@@ -14,6 +14,8 @@ import { WelcomePage } from './WelcomePage';
 import { RandomTipCard } from './RandomTipCard';
 
 import { useDocumentRootRegistration } from '../../document/useDocumentRootRegistration';
+import type { OpenedFromGraphOrigin } from '../../contexts/navigationHistoryModel';
+import { getMindMapTranslations } from '../../mindmap/mindmapTranslations';
 
 
 interface ContentMainViewProps {
@@ -23,6 +25,7 @@ interface ContentMainViewProps {
   htmlMarkdownRender: { html: string; error: string | null }; htmlDocumentPreviewEnabled: boolean; previewNotice: PreviewNotice | null;
   allowUpstreamHtmlPreview: boolean;
   frontmatterEntries: Array<[string, string]>;
+  openedFromGraph?: OpenedFromGraphOrigin | null; onBackToGraph?: () => void;
   onCancelWorkspaceScan?: () => void; onOpenWorkspaceAgain: () => void; onDeleteUnavailableWorkspace: () => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => void; onRefresh: () => void; onHtmlPolicyReport: (report: HtmlLocalFirstPolicyReport) => void;
   onWorkingDocumentSourceChange?: (filePath: string, source: string) => void; onSaveDocument?: (filePath: string) => void | Promise<unknown>;
@@ -34,6 +37,7 @@ export function ContentMainView(props: ContentMainViewProps) {
     state, translations: t, scrollRef, bodyRef, isFullHtmlPreview, workspaceUnavailablePath, isDesktopTabView,
     isUnavailableWorkspaceInHistory, suppressWelcome, hasRenderableDocumentContent, isHtmlDocument, sourceDocumentText,
     htmlMarkdownRender, htmlDocumentPreviewEnabled, allowUpstreamHtmlPreview, previewNotice, frontmatterEntries,
+    openedFromGraph = null, onBackToGraph,
     onCancelWorkspaceScan, onOpenWorkspaceAgain, onDeleteUnavailableWorkspace, onUpdateSettings, onRefresh, onHtmlPolicyReport,
     onWorkingDocumentSourceChange, onSaveDocument, onDocumentModeChange,
   } = props;
@@ -50,6 +54,9 @@ export function ContentMainView(props: ContentMainViewProps) {
     onPreview: () => { if (state.currentFile) onDocumentModeChange?.(state.currentFile, 'rendered'); },
   });
   const isPlainMarkdownMode = editing.isPlainMode;
+  const mindMapT = getMindMapTranslations(language);
+  const openedFromLabel = openedFromGraph ? mindMapT.openedFromGraph.replace('{origin}', openedFromGraph.label) : '';
+  const backToGraphLabel = openedFromGraph ? mindMapT.backToGraph.replace('{origin}', openedFromGraph.label) : '';
 
   useDocumentRootRegistration({ id: 'main', bodyRef, scrollRef, filePath: state.currentFile, markdownSource: state.markdownSource, renderVersion: state.renderVersion, active: true });
 
@@ -63,6 +70,14 @@ export function ContentMainView(props: ContentMainViewProps) {
         {!state.isLoading && !state.isWorkspaceScanning && !state.notFoundHref && !workspaceUnavailablePath && state.fileList.length === 0 && !state.contentHtml && <div className="state-screen"><div className="state-screen__icon"><FileNotFoundIcon /></div><div className="state-screen__title">{state.settings.documentConversion ? t.ui.noSupportedDocuments : t.ui.noMarkdownDocuments}</div><div className="state-screen__sub">{state.settings.documentConversion ? t.ui.addSupportedDocuments : t.ui.addMarkdownDocuments}</div>{!state.settings.documentConversion && <button type="button" className="state-screen__button state-screen__button--primary" onClick={() => onUpdateSettings({ documentConversion: true })}>{t.ui.enableDocumentConversion}</button>}</div>}
         {!state.isLoading && !state.notFoundHref && !workspaceUnavailablePath && !suppressWelcome && !state.currentFile && state.fileList.length > 0 && <WelcomePage />}
         {!state.isLoading && !state.notFoundHref && !workspaceUnavailablePath && suppressWelcome && !state.currentFile && state.fileList.length > 0 && <RandomTipCard />}
+        {!state.isLoading && !state.notFoundHref && !workspaceUnavailablePath && state.currentFile && openedFromGraph && onBackToGraph && (
+          <div className="mindmap-origin-banner" role="region" aria-label={openedFromLabel}>
+            <span className="mindmap-origin-banner__label">{openedFromLabel}</span>
+            <button type="button" className="mindmap-origin-banner__back" onClick={onBackToGraph}>
+              ← {backToGraphLabel}
+            </button>
+          </div>
+        )}
         {!state.isLoading && !state.notFoundHref && !workspaceUnavailablePath && state.currentFile && hasRenderableDocumentContent && (
           <div className={`mdn-body${isFullHtmlPreview ? ' mdn-body--html-preview' : ''}`} id="mdBody" data-document-root="main" ref={bodyRef} aria-live="polite" data-file-path={state.currentFile || undefined} data-mdn-source-document-path={state.relativePath || undefined}>
             {activeHistory?.mode === 'git-revision' && activeHistory.revision ? <GitRevisionView snapshot={activeHistory.revision} language={language} onReturnToCurrent={() => clearHistoryView('single')} />

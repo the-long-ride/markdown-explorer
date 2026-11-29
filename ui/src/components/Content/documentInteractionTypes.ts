@@ -17,5 +17,6 @@ export interface DocumentInteractionCallbacks {
   onOpenHtmlModal: (documentHtml: string, trigger: HTMLElement) => void;
   onOpenLinkMenu: (state: LinkContextMenuState) => void;
   onBookmarkContextMenu?: (event: MouseEvent) => boolean;
+  onBookmarkElement?: (target: HTMLElement) => void;
   onActionError: (message: string) => void;
 }

@@ -1,14 +1,18 @@
-import type { MutableRefObject } from 'react';
+import { useCallback, useMemo, type MutableRefObject } from 'react';
 import { getTabLabel } from '../../desktop/desktopTabs';
 import type { DesktopTab } from '../../desktop/types';
-import { CloseIcon } from '../shared/icons';
+import { CloseIcon, MoreVerticalIcon } from '../shared/icons';
 import { TooltipButton } from '../shared/TooltipButton';
+import { getMobileTranslations } from '../../mobile/mobileTranslations';
+import { buildTabTouchSheet, createTouchRowHoldHandlers } from '../../mobile/touchContextMenus';
+import { requestOpenTouchActionSheet } from '../../mobile/useTouchHoldHelp';
 
 interface DesktopTabItemProps {
   tab: DesktopTab;
   active: boolean;
   editing: boolean;
   dragged: boolean;
+  language?: string;
   closePhaseClass: string;
   draftAlias: string;
   closeLabel: string;
@@ -29,14 +33,31 @@ interface DesktopTabItemProps {
 }
 
 export function DesktopTabItem({
-  tab, active, editing, dragged, closePhaseClass, draftAlias, closeLabel,
+  tab, active, editing, dragged, language = 'en', closePhaseClass, draftAlias, closeLabel,
   draggedTabIdRef, didDragRef, ghostRef, tabElementsRef, onDraftAliasChange,
   onCommitAlias, onCancelAlias, onStartEditing, onSetDraggedTabId,
   onSetGhostLabel, onReorder, onSelect, onContextMenu, onClose,
 }: DesktopTabItemProps) {
   const label = getTabLabel(tab);
+  const rowActionsLabel = getMobileTranslations(language).actionSheet.rowActions.replace('{name}', label);
+  const openTouchSheet = useCallback((anchorEl: HTMLElement) => {
+    const rect = anchorEl.getBoundingClientRect();
+    requestOpenTouchActionSheet(buildTabTouchSheet({
+      label,
+      subtitle: tab.workspacePath ?? undefined,
+      language,
+      closeLabel,
+      onSelect: () => onSelect(tab.id),
+      onOpenMenu: () => onContextMenu({ tabId: tab.id, x: rect.left, y: rect.bottom }),
+      onClose: () => onClose(tab.id),
+    }));
+  }, [closeLabel, label, language, onClose, onContextMenu, onSelect, tab.id, tab.workspacePath]);
+  const touchHold = useMemo(() => createTouchRowHoldHandlers(openTouchSheet), [openTouchSheet]);
+
   const beginDrag = (event: React.PointerEvent<HTMLButtonElement>) => {
-    if (editing || event.button !== 0 || (event.target as HTMLElement).closest('.desktop-tab__close')) return;
+    touchHold.onPointerDown(event);
+    if (event.pointerType === 'touch') return;
+    if (editing || event.button !== 0 || (event.target as HTMLElement).closest('.desktop-tab__close, .desktop-tab__menu-btn')) return;
     draggedTabIdRef.current = tab.id;
     didDragRef.current = false;
     onSetDraggedTabId(tab.id);
@@ -73,7 +94,11 @@ export function DesktopTabItem({
       onAuxClick={(event) => { if (event.button === 1) { event.preventDefault(); event.stopPropagation(); onClose(tab.id); } }}
       onDoubleClick={() => onStartEditing(tab)} data-hover-tooltip={tab.workspacePath ?? label}
       data-hover-tooltip-pos="bottom"
+      data-touch-menu-row="true"
       onPointerDown={beginDrag}
+      onPointerMove={touchHold.onPointerMove}
+      onPointerUp={touchHold.onPointerUp}
+      onPointerCancel={touchHold.onPointerCancel}
       onPointerEnter={() => {
         if (draggedTabIdRef.current && draggedTabIdRef.current !== tab.id) {
           onReorder(draggedTabIdRef.current, tab.id);
@@ -91,6 +116,24 @@ export function DesktopTabItem({
           onClick={(event) => event.stopPropagation()} onBlur={onCommitAlias}
           onKeyDown={(event) => { if (event.key === 'Enter') onCommitAlias(); if (event.key === 'Escape') onCancelAlias(); }} />
       ) : <span className="desktop-tab__label">{label}</span>}
+      <span
+        role="button"
+        tabIndex={0}
+        className="desktop-tab__menu-btn"
+        aria-label={rowActionsLabel}
+        onClick={(event) => {
+          event.stopPropagation();
+          openTouchSheet(event.currentTarget);
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          event.stopPropagation();
+          openTouchSheet(event.currentTarget);
+        }}
+      >
+        <MoreVerticalIcon size={12} />
+      </span>
       <TooltipButton
         as="span"
         className="desktop-tab__close"

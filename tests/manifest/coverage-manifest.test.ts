@@ -5,12 +5,14 @@ import { coverageManifest, productionGlobs, productionIgnore } from './coverage-
 import { editorGitSplitCoverageManifest } from './editor-git-split-coverage-manifest';
 import { exportScopeCoverageManifest } from './export-scope-coverage-manifest';
 import { workspaceInsightsCoverageManifest } from './workspace-insights-coverage-manifest';
+import { mobileMindMapCoverageManifest } from './mobile-mindmap-coverage-manifest';
 
 const effectiveCoverageManifest = {
   ...coverageManifest,
   ...editorGitSplitCoverageManifest,
   ...exportScopeCoverageManifest,
   ...workspaceInsightsCoverageManifest,
+  ...mobileMindMapCoverageManifest,
 };
 
 const repositorySnapshotAndIsolationSources = [

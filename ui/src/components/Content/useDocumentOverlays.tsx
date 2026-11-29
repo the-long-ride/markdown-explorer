@@ -159,10 +159,17 @@ export function useDocumentOverlays({
     </>
   );
 
+  const onBookmarkElement = useCallback((target: HTMLElement) => {
+    const rect = target.getBoundingClientRect();
+    const opened = openBookmarkDialogForElement(target, rect.left, rect.bottom);
+    if (!opened) showActionNotice(t.bookmarks.targetUnavailable, 'error');
+  }, [openBookmarkDialogForElement, t.bookmarks.targetUnavailable]);
+
   return {
     onOpenHtmlModal,
     onOpenLinkMenu: setLinkMenu,
     onBookmarkContextMenu: handleBookmarkContextMenu,
+    onBookmarkElement: bookmarksEnabled ? onBookmarkElement : undefined,
     onActionError,
     overlays,
   };

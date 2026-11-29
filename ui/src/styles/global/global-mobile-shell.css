@@ -1,0 +1,498 @@
+/* ============================================================
+   Mobile & Tablet Web Adaptive Shell (Option 3)
+   Scoped behind .app--mobile-web (<= 767px) & .app--tablet-web (768–1024px)
+   Uses semantic theme tokens exclusively so all 9+ themes render cleanly.
+   ============================================================ */
+
+:is(html, body):has(.app--mobile-web),
+:is(html, body):has(.app--tablet-web) {
+  min-width: 0;
+  min-height: 0;
+}
+
+.app--mobile-web,
+.app--tablet-web {
+  --mobile-dock-h: 54px;
+  --mobile-header-h: 44px;
+  min-width: 0;
+  height: 100dvh;
+}
+
+/* ── Shared Mobile & Tablet Slide-Over Drawers ───────────────── */
+.app--mobile-web .sidebar-resize,
+.app--mobile-web .toc-resize,
+.app--tablet-web .sidebar-resize,
+.app--tablet-web .toc-resize {
+  display: none !important;
+}
+
+.app--mobile-web .toc-compact-bar,
+.app--tablet-web .toc-compact-bar {
+  display: none !important;
+}
+
+.app--mobile-web .sidebar,
+.app--tablet-web .sidebar {
+  position: fixed;
+  top: var(--mobile-header-h, 44px);
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-sidebar);
+  width: min(86vw, 320px);
+  max-width: 86vw;
+  box-shadow: var(--sh-lg);
+  transform: translateX(0);
+  transition: transform 0.2s ease;
+}
+
+.app--mobile-web.app--has-thumb-dock .sidebar,
+.app--mobile-web.app--has-thumb-dock .toc-panel {
+  bottom: calc(var(--mobile-dock-h, 54px) + env(safe-area-inset-bottom, 0px));
+}
+
+.app--mobile-web .sidebar.is-collapsed,
+.app--tablet-web .sidebar.is-collapsed {
+  width: min(86vw, 320px);
+  transform: translateX(-104%);
+  pointer-events: none;
+  box-shadow: none;
+}
+
+.app--mobile-web .toc-panel,
+.app--tablet-web .toc-panel {
+  display: flex;
+  position: fixed;
+  top: var(--mobile-header-h, 44px);
+  bottom: 0;
+  right: 0;
+  z-index: var(--z-sidebar);
+  width: min(84vw, 300px);
+  max-width: 84vw;
+  box-shadow: var(--sh-lg);
+  transform: translateX(0);
+  transition: transform 0.2s ease;
+}
+
+.app--mobile-web .toc-panel.is-collapsed,
+.app--tablet-web .toc-panel.is-collapsed {
+  width: min(84vw, 300px) !important;
+  padding: 10px 10px 6px !important;
+  transform: translateX(104%);
+  pointer-events: none;
+  box-shadow: none;
+}
+
+/* ── Phone Web Layout (<= 767px) ─────────────────────────────── */
+.app--mobile-web .topbar,
+.app--mobile-web .desktop-tabbar {
+  height: var(--mobile-header-h, 44px);
+  flex: 0 0 var(--mobile-header-h, 44px);
+  padding: 0 10px;
+  gap: 8px;
+}
+
+.app--mobile-web .topbar__logo-text-group,
+.app--mobile-web .topbar__crumb-separator,
+.app--mobile-web .topbar__nav-actions,
+.app--mobile-web .topbar__actions .header-action-group--document,
+.app--mobile-web .topbar__actions .toolbar-action-menu,
+.app--mobile-web .topbar__markdown-mode-btn,
+.app--mobile-web .topbar__window-controls,
+.app--mobile-web .desktop-tabbar__navigation-separator,
+.app--mobile-web .desktop-tabbar__navigation-actions,
+.app--mobile-web .desktop-tabbar__tabs-wrap,
+.app--mobile-web .desktop-tabbar__new,
+.app--mobile-web .desktop-tabbar__document-actions,
+.app--mobile-web .desktop-tabbar__window-controls,
+.app--mobile-web .web-demo-nav,
+.app--mobile-web .content-tabs {
+  display: none !important;
+}
+
+.app--mobile-web .topbar__breadcrumb-container {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.app--mobile-web .topbar__markdown-editing {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.app--mobile-web .topbar__markdown-save-btn:not(.is-dirty):not(.is-saving) {
+  display: none;
+}
+
+.app--mobile-web.app--has-thumb-dock .content__scroll {
+  padding-bottom: calc(var(--mobile-dock-h, 54px) + 20px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ── Tablet Web Layout (768px – 1024px) ──────────────────────── */
+.app--tablet-web .topbar,
+.app--tablet-web .desktop-tabbar {
+  height: var(--mobile-header-h, 44px);
+  gap: 6px;
+  padding: 0 10px;
+}
+
+.app--tablet-web .topbar__logo-subtitle,
+.app--tablet-web .topbar__window-controls,
+.app--tablet-web .desktop-tabbar__window-controls,
+.app--tablet-web .web-demo-nav {
+  display: none !important;
+}
+
+.app--tablet-web .desktop-tabbar__brand {
+  min-width: 0;
+  max-width: 140px;
+}
+
+.app--tablet-web .topbar__breadcrumb-container {
+  flex: 1 1 auto;
+  min-width: 60px;
+}
+
+.app--tablet-web .topbar__actions {
+  gap: 4px;
+}
+
+/* ── Phone Bottom Thumb Dock ─────────────────────────────────── */
+.mobile-thumb-dock-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-topbar);
+  pointer-events: none;
+}
+
+.mobile-thumb-dock {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  min-height: var(--mobile-dock-h, 54px);
+  padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg-s);
+  border-top: var(--stroke-w) solid var(--bd-s);
+  box-shadow: var(--sh-md);
+}
+
+.mobile-thumb-dock__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: var(--stroke-w) solid transparent;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--tx2);
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.mobile-thumb-dock__btn:hover:not(:disabled),
+.mobile-thumb-dock__btn:focus-visible:not(:disabled) {
+  background: var(--bg-h);
+  color: var(--tx);
+  outline: none;
+}
+
+.mobile-thumb-dock__btn.is-active {
+  background: var(--accent-dim);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent-text);
+}
+
+.mobile-thumb-dock__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.mobile-thumb-dock__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-mode-popover {
+  pointer-events: auto;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: min(260px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background: var(--dialog-surface, var(--bg-e));
+  border: var(--stroke-w) solid var(--bd-x);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-lg);
+}
+
+.mobile-mode-popover__title {
+  padding: 2px 8px 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tx2);
+}
+
+.mobile-mode-popover__item {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  border: var(--stroke-w) solid transparent;
+  border-radius: var(--r);
+  background: var(--bg-s);
+  color: var(--tx);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mobile-mode-popover__item:hover:not(:disabled) {
+  background: var(--bg-h);
+}
+
+.mobile-mode-popover__item.is-active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.mobile-mode-popover__item:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* ── Mobile More Bottom Sheet ────────────────────────────────── */
+.mobile-more-sheet__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal-overlay);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--modal-bg);
+}
+
+.mobile-more-sheet {
+  width: min(560px, 100%);
+  max-height: 82dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--dialog-surface, var(--bg-e));
+  border-top: var(--stroke-w) solid var(--bd-x);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  box-shadow: var(--sh-lg);
+  color: var(--tx);
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.mobile-more-sheet__handle {
+  width: 36px;
+  height: 4px;
+  margin: 8px auto 2px;
+  border-radius: 999px;
+  background: var(--bd-x);
+}
+
+.mobile-more-sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px 10px;
+  border-bottom: var(--stroke-w) solid var(--bd);
+}
+
+.mobile-more-sheet__title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tx);
+}
+
+.mobile-more-sheet__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 12px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mobile-more-sheet__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mobile-more-sheet__group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mobile-more-sheet__group-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tx2);
+}
+
+.mobile-more-sheet__mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: var(--stroke-w) solid var(--bd-s);
+  border-radius: var(--r);
+  background: var(--bg-s);
+  color: var(--tx);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mobile-more-sheet__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mobile-more-sheet__tab {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0 12px;
+  border: var(--stroke-w) solid var(--bd-s);
+  border-radius: var(--r);
+  background: var(--bg-s);
+  color: var(--tx2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mobile-more-sheet__tab.is-active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.mobile-more-sheet__tab-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-more-sheet__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mobile-more-sheet__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: var(--stroke-w) solid var(--bd-s);
+  border-radius: var(--r);
+  background: var(--bg-s);
+  color: var(--tx);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mobile-more-sheet__action:hover:not(:disabled) {
+  background: var(--bg-h);
+  border-color: var(--bd-x);
+}
+
+.mobile-more-sheet__action:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* ── Phone Minimal Header & Touch Row Action Buttons ─────────── */
+.mobile-topbar-title {
+  display: none;
+}
+
+.app--mobile-web .mindmap-mode-switch {
+  display: none !important;
+}
+
+.app--mobile-web .mobile-topbar-title {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-drawer-backdrop {
+  position: fixed;
+  inset: var(--mobile-header-h, 44px) 0 0 0;
+  z-index: calc(var(--z-sidebar) - 1);
+  background: var(--modal-bg);
+}
+
+.content-tab__menu-btn,
+.desktop-tab__menu-btn {
+  display: none;
+}
+
+.app--mobile-web .sidebar-tree-item__menu-button,
+.app--tablet-web .sidebar-tree-item__menu-button,
+.app--mobile-web .bookmark-item__menu,
+.app--tablet-web .bookmark-item__menu {
+  opacity: 1;
+  visibility: visible;
+}
+
+.app--mobile-web .content-tab__menu-btn,
+.app--tablet-web .content-tab__menu-btn,
+.app--mobile-web .desktop-tab__menu-btn,
+.app--tablet-web .desktop-tab__menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--tx2);
+  cursor: pointer;
+}

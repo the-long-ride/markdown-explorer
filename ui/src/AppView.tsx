@@ -17,6 +17,7 @@ import { useSupportPrompt } from "./hooks/useSupportPrompt";
 import type { MediaGallery } from "./components/Modal/mediaGallery";
 import { useRepositorySnapshot } from "./contexts/RepositorySnapshotContext";
 import { supportsWorkspaceInsights } from "./insights/runtimeCapabilities";
+import { MobileShellOverlays } from "./components/Mobile/MobileShellOverlays";
 
 const Sidebar = lazy(() => import("./components/Sidebar/Sidebar").then((m) => ({ default: m.Sidebar })));
 const Content = lazy(() => import("./components/Content/Content").then((m) => ({ default: m.Content })));
@@ -58,7 +59,7 @@ export function AppView(props: any) {
     themeOnboardingOpen, handleThemeOnboardingComplete, pendingDroppedPath, setPendingDroppedPath,
     confirmSwitchWorkspace, workspaceSelectionConfirmOpen, setWorkspaceSelectionConfirmOpen,
     closeWorkspaceToSelection, toggleFocusMode, isDragging, onImageClick, onOpenExternal,
-    termsAccepted, initialUpdateSettled,
+    termsAccepted, initialUpdateSettled, baseModalBlocked, mobileShell,
   } = props;
 
   const hasMountedWorkspaceRef = useRef(false);
@@ -87,11 +88,12 @@ export function AppView(props: any) {
   const tocDocumentKey = isRevisionMode ? `${snapshotContext.repositoryView.oid}:${snapshotContext.state?.activeFile?.path ?? ''}` : undefined;
   const isTourActive = Boolean(isTourOpen || tourStage !== null);
 
+  const hasExternalBlockers = Boolean(
+    baseModalBlocked ?? (searchOpen || findOpen || settingsOpen || mediaGallery || pendingDroppedPath !== null || workspaceSelectionConfirmOpen),
+  );
   const isModalBlocked = Boolean(
-    termsAccepted === false || initialUpdateSettled === false || themeOnboardingOpen ||
-    settingsOpen || exportCenterOpen || searchOpen || findOpen || mediaGallery ||
-    pendingDroppedPath !== null || workspaceSelectionConfirmOpen ||
-    updateNotification?.promptOpen || isInsightsOpen || isTourActive
+    termsAccepted === false || initialUpdateSettled === false || mobileShell?.touchGuideOpen || themeOnboardingOpen ||
+    hasExternalBlockers || exportCenterOpen || updateNotification?.promptOpen || isInsightsOpen || isTourActive
   );
 
   const {
@@ -108,6 +110,7 @@ export function AppView(props: any) {
 
   const isTourBlocked = Boolean(
     termsAccepted === false || updateNotification?.promptOpen || initialUpdateSettled === false ||
+    mobileShell?.touchGuideOpen || mobileShell?.suppressPhoneTour ||
     themeOnboardingOpen || (settingsOpen && !isTourOpen) || exportCenterOpen || searchOpen || findOpen ||
     mediaGallery || pendingDroppedPath !== null || workspaceSelectionConfirmOpen ||
     supportPromptOpen || isInsightsOpen
@@ -146,41 +149,22 @@ export function AppView(props: any) {
   useModalRegionAnchor();
 
   return (
-    <div className={`app${isTabView ? ' app--tab-view' : ''}${sidebarCursorMode ? ' app--sidebar-cursor-mode' : ''}${state.focusMode ? ' app--focus-mode' : ''}${state.appRuntime === 'tauri' ? ' app--tauri' : ''}${isFullscreen ? ' app--fullscreen' : ''}${state.isMaximized && state.hostPlatform === 'windows' ? ' is-maximized-windows' : ''}${state.hostPlatform === 'windows' ? ' is-windows' : ''}`}>
+    <div className={`app${isTabView ? ' app--tab-view' : ''}${sidebarCursorMode ? ' app--sidebar-cursor-mode' : ''}${state.focusMode ? ' app--focus-mode' : ''}${state.appRuntime === 'tauri' ? ' app--tauri' : ''}${isFullscreen ? ' app--fullscreen' : ''}${state.isMaximized && state.hostPlatform === 'windows' ? ' is-maximized-windows' : ''}${state.hostPlatform === 'windows' ? ' is-windows' : ''}${mobileShell?.rootClassNames ?? ''}`}>
       <CyberpunkMatrixBackdrop />
       <HoverTooltipPortal />
       <TourGuideOverlay isBlocked={isTourBlocked} updatePromptOpen={updateNotification?.promptOpen} onOpenChange={setIsTourOpen} />
       <div className="sidebar-cursor-backdrop" aria-hidden="true" />
       {isTabView && (
         <DesktopTabBar
-          tabs={tabs}
-          activeTabId={activeTabId}
-          onSelectTab={activateTab}
-          onNewTab={createNewWorkspaceTab}
-          onCloseTab={closeTab}
-          onReorderTabs={reorderTabs}
-          onCloseTabsToRight={closeTabsToRight}
-          onCloseOtherTabs={closeOtherTabs}
-          onCloseAllTabs={closeAllTabs}
-          onAliasChange={updateTabAlias}
-          onThemeToggle={toggleTheme}
-          onSettingsOpen={() => setSettingsOpen(true)}
-          onSidebarToggle={toggleSidebar}
-          onBack={back}
-          onForward={forward}
-          onRefresh={refresh}
-          canGoBack={canGoBack}
-          canGoForward={canGoForward}
-          onCollapseAll={collapseAll}
-          onExpandAll={expandAll}
-          onCopyFile={copyCurrentFileContent}
-          isDark={isDark}
-          isMaximized={state.isMaximized}
-          hasUpdate={updateNotification.attention}
-          isFullscreen={isFullscreen}
-          onFullscreenToggle={toggleFullscreen}
-          isInsightsOpen={isInsightsOpen}
-          onInsightsToggle={toggleInsights}
+          tabs={tabs} activeTabId={activeTabId} onSelectTab={activateTab} onNewTab={createNewWorkspaceTab}
+          onCloseTab={closeTab} onReorderTabs={reorderTabs} onCloseTabsToRight={closeTabsToRight}
+          onCloseOtherTabs={closeOtherTabs} onCloseAllTabs={closeAllTabs} onAliasChange={updateTabAlias}
+          onThemeToggle={toggleTheme} onSettingsOpen={() => setSettingsOpen(true)} onSidebarToggle={toggleSidebar}
+          onBack={back} onForward={forward} onRefresh={refresh} canGoBack={canGoBack} canGoForward={canGoForward}
+          onCollapseAll={collapseAll} onExpandAll={expandAll} onCopyFile={copyCurrentFileContent}
+          isDark={isDark} isMaximized={state.isMaximized} hasUpdate={updateNotification.attention}
+          isFullscreen={isFullscreen} onFullscreenToggle={toggleFullscreen}
+          isInsightsOpen={isInsightsOpen} onInsightsToggle={toggleInsights}
         />
       )}
       {state.isWorkspaceScanning && (
@@ -356,45 +340,33 @@ export function AppView(props: any) {
         />
       )}
       <ThemeOnboardingModal
-        isOpen={themeOnboardingOpen}
-        onComplete={handleThemeOnboardingComplete}
-        onOpenSettings={() => {
-          handleThemeOnboardingComplete();
-          setSettingsOpen(true);
-        }}
+        isOpen={themeOnboardingOpen} onComplete={handleThemeOnboardingComplete}
+        onOpenSettings={() => { handleThemeOnboardingComplete(); setSettingsOpen(true); }}
       />
-      <SwitchWorkspaceModal
-        isOpen={pendingDroppedPath !== null}
-        onClose={() => setPendingDroppedPath(null)}
-        onConfirm={confirmSwitchWorkspace}
-        targetPath={pendingDroppedPath || ''}
-      />
-      <WorkspaceSelectionConfirmModal
-        isOpen={workspaceSelectionConfirmOpen}
-        onClose={() => setWorkspaceSelectionConfirmOpen(false)}
-        onConfirm={() => {
-          setWorkspaceSelectionConfirmOpen(false);
-          closeWorkspaceToSelection();
-        }}
-      />
-      <SupportPromptModal
-        isOpen={supportPromptOpen}
-        onClose={handleCloseSupportPrompt}
-        onStar={handleSupportStar}
-        onDonate={handleSupportDonate}
-      />
+      <SwitchWorkspaceModal isOpen={pendingDroppedPath !== null} onClose={() => setPendingDroppedPath(null)} onConfirm={confirmSwitchWorkspace} targetPath={pendingDroppedPath || ''} />
+      <WorkspaceSelectionConfirmModal isOpen={workspaceSelectionConfirmOpen} onClose={() => setWorkspaceSelectionConfirmOpen(false)} onConfirm={() => { setWorkspaceSelectionConfirmOpen(false); closeWorkspaceToSelection(); }} />
+      <SupportPromptModal isOpen={supportPromptOpen} onClose={handleCloseSupportPrompt} onStar={handleSupportStar} onDonate={handleSupportDonate} />
       </Suspense>
 
       {state.focusMode && (
         <TooltipButton
-          type="button"
-          className="exit-focus-btn focus-mode-btn"
-          onClick={toggleFocusMode}
-          tooltip={t.actions.toggleFocusMode}
-          shortcut={getEnabledShortcut(state.settings, 'toggleFocusMode')}
-          tooltipPos="below"
-          tooltipAlign="right"
-          icon={<ExitFocusIcon size={12} />}
+          type="button" className="exit-focus-btn focus-mode-btn" onClick={toggleFocusMode}
+          tooltip={t.actions.toggleFocusMode} shortcut={getEnabledShortcut(state.settings, 'toggleFocusMode')}
+          tooltipPos="below" tooltipAlign="right" icon={<ExitFocusIcon size={12} />}
+        />
+      )}
+
+      {mobileShell && (
+        <MobileShellOverlays
+          shell={mobileShell} language={state.settings.language || 'en'} isTabView={isTabView}
+          canGoBack={canGoBack} canGoForward={canGoForward} focusMode={state.focusMode}
+          isDark={isDark} showInsights={isInsightsOpen} onBack={back} onForward={forward}
+          onRefresh={refresh} onExpandAll={expandAll} onCollapseAll={collapseAll}
+          onCopyFile={copyCurrentFileContent} onToggleFocus={toggleFocusMode}
+          onToggleInsights={toggleInsights} onOpenExport={() => setExportCenterOpen(true)}
+          onToggleTheme={toggleTheme} onOpenSettings={() => setSettingsOpen(true)}
+          onOpenHome={() => (isTabView ? activateTab('home') : setShowStandaloneHomepage(true))}
+          onCloseDrawers={mobileShell.closeDrawers}
         />
       )}
 

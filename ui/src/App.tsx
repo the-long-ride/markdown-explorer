@@ -29,6 +29,7 @@ import { createMediaGallery, type MediaGallery } from './components/Modal/mediaG
 import { useBookmarkNavigation } from './hooks/useBookmarkNavigation';
 import { useUserManualActions } from './hooks/useUserManualActions';
 import { useUpdateNotificationState } from './hooks/useUpdateNotificationState';
+import { useMobileShellIntegration } from './hooks/useMobileShellIntegration';
 
 export function App() {
   // AppView owns the root class: state.appRuntime === 'tauri' ? ' app--tauri' : ''.
@@ -199,6 +200,12 @@ export function App() {
     }
   });
 
+  const baseModalBlocked = Boolean(searchOpen || findOpen || settingsOpen || modalOpen || workspaceSelectionConfirmOpen || pendingDroppedPath !== null);
+  const mobileShell = useMobileShellIntegration({
+    scrollRef, isTabView, tabs, activeTabId, activateTab, createNewWorkspaceTab,
+    back, forward, canGoBack, canGoForward, hasModalOpen: baseModalBlocked,
+  });
+
   const handleAgreeTerms = useCallback(() => {
     localStorage.setItem(TERMS_ACCEPTED_STORAGE_KEY, 'true');
     setTermsAccepted(true);
@@ -208,7 +215,7 @@ export function App() {
     let shouldStartTour = false;
     try {
       localStorage.setItem(THEME_ONBOARDING_COMPLETE_STORAGE_KEY, 'true');
-      shouldStartTour = localStorage.getItem(USER_TOUR_COMPLETE_STORAGE_KEY) !== 'true';
+      shouldStartTour = !mobileShell.suppressPhoneTour && localStorage.getItem(USER_TOUR_COMPLETE_STORAGE_KEY) !== 'true';
     } catch {
       // Ignore storage failures; the user can still continue.
     }
@@ -216,7 +223,7 @@ export function App() {
     if (shouldStartTour) {
       window.setTimeout(() => requestStartUserTour(), 120);
     }
-  }, []);
+  }, [mobileShell.suppressPhoneTour]);
 
   const { openExternalUrl, downloadUpdate, scheduleUpdateOnExit, restartAndApplyUpdate, openUpdateChangelog } = useAppUpdateActions({
     bridge,
@@ -249,7 +256,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (!termsAccepted || !themeOnboardingComplete) return;
+    if (!termsAccepted || !themeOnboardingComplete || mobileShell.touchGuideOpen || mobileShell.suppressPhoneTour) return;
     let shouldStartTour = false;
     try {
       shouldStartTour = localStorage.getItem(USER_TOUR_COMPLETE_STORAGE_KEY) !== 'true';
@@ -262,13 +269,13 @@ export function App() {
       }, 300);
       return () => clearTimeout(timer);
     }
-  }, [termsAccepted, themeOnboardingComplete]);
+  }, [mobileShell.suppressPhoneTour, mobileShell.touchGuideOpen, termsAccepted, themeOnboardingComplete]);
 
   const {
     themeOnboardingOpen, closeWorkspaceToSelection, closeSidebarCursorMode,
     expandAll, collapseAll, openSidebarBookmarks, copyCurrentFileContent,
   } = useAppLayoutEffects({
-    state, bridge, dispatch, termsAccepted, themeOnboardingComplete,
+    state, bridge, dispatch, termsAccepted, touchGuideOpen: mobileShell.touchGuideOpen, themeOnboardingComplete,
     updatePromptOpen: updateNotification.promptOpen, setSidebarCursorMode,
     sidebarCursorMode, searchOpen, findOpen, settingsOpen, modalOpen, toggleSidebar,
     isTabView, createNewWorkspaceTab, setWorkspaceSelectionConfirmOpen,
@@ -423,6 +430,7 @@ export function App() {
       closeWorkspaceToSelection={closeWorkspaceToSelection}
       focusMode={state.focusMode} toggleFocusMode={toggleFocusMode}
       isDragging={isDragging} onImageClick={onImageClick} onOpenExternal={openExternalUrl}
+      baseModalBlocked={baseModalBlocked} mobileShell={mobileShell}
     />
   );
 }

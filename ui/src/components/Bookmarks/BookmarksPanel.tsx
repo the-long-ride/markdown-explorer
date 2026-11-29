@@ -15,6 +15,8 @@ import { BookmarkItemMenu } from './BookmarkItemMenu';
 import { SelectionCheckbox } from '../shared/SelectionCheckbox';
 import { TooltipButton } from '../shared/TooltipButton';
 import { dispatchActionNotice } from '../../utils/actionNotice.ts';
+import { createTouchRowHoldHandlers } from '../../mobile/touchContextMenus';
+import { requestOpenTouchActionSheet } from '../../mobile/useTouchHoldHelp';
 
 interface BookmarksPanelProps {
   visible: boolean;
@@ -95,11 +97,27 @@ export function BookmarksPanel({ visible, viewMode, workspaces, activeWorkspaceK
     setRenameTarget(null);
   };
 
-  const renderItem = (bookmark: BookmarkRecord) => (
+  const renderItem = (bookmark: BookmarkRecord) => {
+    const touchHold = createTouchRowHoldHandlers(() => {
+      if (selectionMode) return;
+      requestOpenTouchActionSheet({
+        title: bookmark.name,
+        subtitle: bookmark.renderedText || bookmark.selectedText,
+        helpId: 'row-bookmark',
+        items: [
+          { id: 'open-bookmark', label: translations.goTo, onSelect: () => onNavigate(bookmark) },
+          { id: 'rename-bookmark', label: translations.editName, onSelect: () => setRenameTarget(bookmark) },
+          { id: 'delete-bookmark', label: translations.delete, tone: 'danger', onSelect: () => bookmarkStore.remove(bookmark.id) },
+        ],
+      });
+    });
+    return (
     <div
       key={bookmark.id}
       className={`bookmark-item${selectedIds.has(bookmark.id) ? ' is-selected' : ''}`}
+      data-touch-menu-row="true"
       tabIndex={0}
+      {...touchHold}
       onClick={() => { if (selectionMode) toggleSelected(bookmark.id); }}
       onDoubleClick={() => { if (!selectionMode) onNavigate(bookmark); }}
       onContextMenu={(event) => { event.preventDefault(); if (!selectionMode) openMenu(bookmark, event.currentTarget); }}
@@ -118,7 +136,8 @@ export function BookmarksPanel({ visible, viewMode, workspaces, activeWorkspaceK
         </button>
       )}
     </div>
-  );
+    );
+  };
 
   const sortStatusLabel =
     sortMode === 'name-asc'

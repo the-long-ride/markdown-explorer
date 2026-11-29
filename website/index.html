@@ -12,21 +12,30 @@
       rel="icon"
       href="https://raw.githubusercontent.com/the-long-ride/markdown-explorer/main/ui/assets/logos/logo-128.png"
     />
+    <script src="entry-routing.js"></script>
     <script>
       (function () {
-        var search = window.location.search || "";
-        var hash = window.location.hash || "";
-        if (/^#(features|gallery|video-demo|download|faq)\b/.test(hash)) {
-          window.location.replace("landing.html" + hash);
-          return;
-        }
-        var target = "app/?mode=web";
-        if (/[?&]mode=/.test(search)) {
-          var params = new URLSearchParams(search);
-          var mode = params.get("mode") || "web";
-          target =
-            "app/?mode=" + encodeURIComponent(mode === "file" ? "web" : mode);
-        }
+        var routing = window.MdeWebsiteEntryRouting;
+        var target = routing
+          ? routing.resolveWebsiteEntryTarget({
+              search: window.location.search || "",
+              hash: window.location.hash || "",
+              userAgent:
+                typeof navigator !== "undefined" ? navigator.userAgent : "",
+              maxTouchPoints:
+                typeof navigator !== "undefined"
+                  ? navigator.maxTouchPoints
+                  : 0,
+              isCoarsePointer:
+                typeof window.matchMedia === "function" &&
+                window.matchMedia("(pointer: coarse)").matches,
+              viewportWidth:
+                window.innerWidth ||
+                (document.documentElement &&
+                  document.documentElement.clientWidth) ||
+                0,
+            })
+          : "app/?mode=web";
         window.location.replace(target);
       })();
     </script>

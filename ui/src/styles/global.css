@@ -78,6 +78,10 @@
 @import './global/global-theme-cyberpunk-scope-view.css';
 @import './global/global-theme-cyberpunk-menus.css';
 @import '../components/Tour/TourGuideOverlay.css';
+@import './global/global-mobile-shell.css';
+@import './global/global-mobile-touch.css';
+@import './global/global-mindmap-canvas.css';
+@import './global/global-mindmap-reader.css';
 
 /* Global focus outline reset for text inputs */
 input:not([type="checkbox"]):not([type="radio"]):focus,

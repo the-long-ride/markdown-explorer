@@ -513,6 +513,40 @@ describe('UI style contract', () => {
     const tokensShellCss = fs.readFileSync(path.join(uiRoot, 'styles/tokens/tokens-app-shell.css'), 'utf8');
     expect(tokensShellCss).toMatch(/@supports selector\(::-webkit-scrollbar\)\s*\{\s*html,\s*body,\s*\*\s*\{[^}]*scrollbar-width:\s*auto;\s*scrollbar-color:\s*auto;/s);
   });
+
+  test('uses overflow: clip instead of overflow: hidden on reader and section containers so sticky table headers stay intact', () => {
+    const readerCss = fs.readFileSync(path.join(uiRoot, 'styles/global/global-mindmap-reader.css'), 'utf8');
+    const sectionsCss = fs.readFileSync(path.join(uiRoot, 'styles/global/global-sections-table-core.css'), 'utf8');
+    const readerBlock = readerCss.match(/\.mindmap-reader\s*\{([^}]*)\}/s)?.[1] ?? '';
+    const sectionBlock = sectionsCss.match(/\.mdn-section\s*\{([^}]*)\}/s)?.[1] ?? '';
+
+    expect(readerBlock).toContain('overflow: clip;');
+    expect(readerBlock).not.toMatch(/overflow:\s*hidden\b/);
+    expect(sectionBlock).not.toMatch(/overflow:\s*hidden\b/);
+  });
+
+  test('does not introduce hardcoded English aria-label string literals in UI components', () => {
+    const allowedLegacyFiles = new Set([
+      'ui/src/components/Content/WelcomeHero.tsx',
+      'ui/src/components/Desktop/DesktopTabBar.tsx',
+      'ui/src/components/Tour/TourGuideOverlay.tsx',
+    ]);
+    const violations = collectSourceFiles(path.join(uiRoot, 'components'))
+      .filter((filePath) => /\.tsx$/.test(filePath))
+      .flatMap((filePath) => {
+        const rel = path.relative(repoRoot, filePath).replaceAll('\\', '/');
+        if (allowedLegacyFiles.has(rel)) return [];
+        const source = fs.readFileSync(filePath, 'utf8');
+        const matches: string[] = [];
+        for (const match of source.matchAll(/\baria-label\s*=\s*"([A-Za-z][^"]*)"/g)) {
+          const line = source.slice(0, match.index ?? 0).split('\n').length;
+          matches.push(`${rel}:${line}: aria-label="${match[1]}"`);
+        }
+        return matches;
+      });
+
+    expect(violations).toEqual([]);
+  });
 });
 
 type TitleViolation = {

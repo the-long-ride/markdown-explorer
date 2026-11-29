@@ -336,8 +336,9 @@ export function Sidebar({
     onFolderCollapsed: fileOps.treeContext?.onFolderCollapsed,
     currentFile: displayedCurrentFile,
     showTitle: state.settings.showTitle,
+    language: state.settings.language,
     navigate,
-  }), [fileOps.treeContext, displayedCurrentFile, state.settings.showTitle, navigate, t.sidebar.selectItem]);
+  }), [fileOps.treeContext, displayedCurrentFile, state.settings.showTitle, state.settings.language, navigate, t.sidebar.selectItem]);
 
   const isWeb = typeof (window as any).__webBus !== 'undefined';
   const canDownloadWorkspaceZip = shouldShowWorkspaceZipButton(isWeb, state.fileList, state.workspacePath);

@@ -20,6 +20,7 @@ export interface SidebarTreeEntryContextValue {
   readonly onFolderCollapsed?: (folderPath: string) => void;
   readonly currentFile?: string | null;
   readonly showTitle?: boolean;
+  readonly language?: string;
   readonly navigate?: (filePath: string) => void;
 }
 
@@ -50,6 +51,7 @@ export function useResolvedSidebarTreeEntry(): SidebarTreeEntryContextValue {
     onFolderCollapsed: entry?.onFolderCollapsed,
     currentFile: state.currentFile,
     showTitle: state.settings.showTitle,
+    language: state.settings.language,
     navigate,
   };
 }

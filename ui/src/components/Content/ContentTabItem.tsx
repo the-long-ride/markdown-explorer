@@ -1,12 +1,16 @@
-import type { MutableRefObject } from 'react';
+import { useCallback, useMemo, type MutableRefObject } from 'react';
 import type { ContentTab } from '../../types';
-import { CloseIcon } from '../shared/icons';
+import { CloseIcon, MoreVerticalIcon } from '../shared/icons';
 import { TooltipButton } from '../shared/TooltipButton';
+import { getMobileTranslations } from '../../mobile/mobileTranslations';
+import { buildTabTouchSheet, createTouchRowHoldHandlers } from '../../mobile/touchContextMenus';
+import { requestOpenTouchActionSheet } from '../../mobile/useTouchHoldHelp';
 
 interface ContentTabItemProps {
   tab: ContentTab;
   active: boolean;
   label: string;
+  language?: string;
   closePhaseClass: string;
   dragged: boolean;
   closeLabel: string;
@@ -25,13 +29,30 @@ interface ContentTabItemProps {
 }
 
 export function ContentTabItem({
-  tab, active, label, closePhaseClass, dragged, closeLabel, dirty = false,
+  tab, active, label, language = 'en', closePhaseClass, dragged, closeLabel, dirty = false,
   dirtyLabel = 'Unsaved changes', draggedTabPathRef, didDragRef, ghostRef,
   tabElementsRef, onSetDraggedPath, onSetGhostLabel, onReorder, onActivate,
   onOpenContextMenu, onClose,
 }: ContentTabItemProps) {
+  const rowActionsLabel = getMobileTranslations(language).actionSheet.rowActions.replace('{name}', label);
+  const openTouchSheet = useCallback((anchorEl: HTMLElement) => {
+    const rect = anchorEl.getBoundingClientRect();
+    requestOpenTouchActionSheet(buildTabTouchSheet({
+      label,
+      subtitle: tab.relativePath,
+      language,
+      closeLabel,
+      onSelect: () => onActivate(tab.filePath),
+      onOpenMenu: () => onOpenContextMenu({ filePath: tab.filePath, x: rect.left, y: rect.bottom }),
+      onClose: () => onClose(tab.filePath),
+    }));
+  }, [closeLabel, label, language, onActivate, onClose, onOpenContextMenu, tab.filePath, tab.relativePath]);
+  const touchHold = useMemo(() => createTouchRowHoldHandlers(openTouchSheet), [openTouchSheet]);
+
   const startDrag = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || (event.target as HTMLElement).closest('.content-tab__close')) return;
+    touchHold.onPointerDown(event);
+    if (event.pointerType === 'touch') return;
+    if (event.button !== 0 || (event.target as HTMLElement).closest('.content-tab__close, .content-tab__menu-btn')) return;
     draggedTabPathRef.current = tab.filePath;
     didDragRef.current = false;
     onSetDraggedPath(tab.filePath);
@@ -64,7 +85,11 @@ export function ContentTabItem({
       className={`content-tab${active ? ' is-active' : ''}${dragged ? ' is-dragging' : ''}${closePhaseClass}`}
       role="tab" aria-selected={active} tabIndex={0} data-hover-tooltip={tab.relativePath}
       data-hover-tooltip-pos="bottom"
+      data-touch-menu-row="true"
       onPointerDown={startDrag}
+      onPointerMove={touchHold.onPointerMove}
+      onPointerUp={touchHold.onPointerUp}
+      onPointerCancel={touchHold.onPointerCancel}
       onPointerEnter={() => {
         if (draggedTabPathRef.current && draggedTabPathRef.current !== tab.filePath) {
           onReorder(draggedTabPathRef.current, tab.filePath);
@@ -88,6 +113,17 @@ export function ContentTabItem({
     >
       <span className="content-tab__label">{label}</span>
       {dirty && <span className="content-tab__dirty" aria-label={dirtyLabel} data-hover-tooltip={dirtyLabel}>●</span>}
+      <button
+        type="button"
+        className="content-tab__menu-btn"
+        aria-label={rowActionsLabel}
+        onClick={(event) => {
+          event.stopPropagation();
+          openTouchSheet(event.currentTarget);
+        }}
+      >
+        <MoreVerticalIcon size={12} />
+      </button>
       <TooltipButton
         type="button"
         className="content-tab__close"

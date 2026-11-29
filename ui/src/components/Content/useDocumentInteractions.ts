@@ -7,6 +7,8 @@ import type { HeadingSectionState } from "./enhancements/headingSectionState";
 import { getWorkspaceScopeKey } from "../../contexts/contentTabState";
 import { createDocumentClickHandler } from "./documentClickHandler";
 import { createDocumentContextMenuHandler } from "./documentContextMenuHandler";
+import { attachDocumentTouchActionSheets } from "../../mobile/touchContextMenus";
+import { useMobileWebViewport } from "../../mobile/viewportMode";
 import type { DocumentInteractionCallbacks, DocumentInteractionDocument } from "./documentInteractionTypes";
 import { createHeadingSectionInteractions } from "./headingSectionInteractions";
 import {
@@ -48,8 +50,10 @@ export function useDocumentInteractions({
   onOpenHtmlModal,
   onOpenLinkMenu,
   onBookmarkContextMenu,
+  onBookmarkElement,
   onActionError,
 }: DocumentInteractionArgs) {
+  const touchViewport = useMobileWebViewport(state?.appRuntime);
   const workspaceKey = getWorkspaceScopeKey(state.workspacePath, state.workspaceName);
   const { rememberHeadingsFor } = useReadingProgressPersistence(workspaceKey);
   const mermaidRunIdRef = useRef(0);
@@ -97,6 +101,15 @@ export function useDocumentInteractions({
     });
     body.addEventListener("click", handleClick);
     body.addEventListener("contextmenu", handleContextMenu);
+    const detachTouchActionSheets = attachDocumentTouchActionSheets({
+      body,
+      filePath: doc.filePath,
+      language: state.settings?.language || "en",
+      enabled: touchViewport.isTouchWeb,
+      onInspectMedia: onImageClick,
+      onCopyText: (text) => { void bridge?.copyToClipboard?.(text); },
+      onBookmarkElement,
+    });
 
     if (scrollMemory) {
       restoreScrollPosition({
@@ -108,6 +121,7 @@ export function useDocumentInteractions({
     syncSticky();
 
     return () => {
+      detachTouchActionSheets();
       body.removeEventListener("click", handleClick);
       body.removeEventListener("contextmenu", handleContextMenu);
       window.removeEventListener("resize", syncSticky);
@@ -117,7 +131,7 @@ export function useDocumentInteractions({
     };
   }, [doc.renderVersion, doc.filePath, doc.disabled, doc.rootId, doc.persistReadingProgress,
     onImageClick, navigate, scrollRef, bridge, previewLabels, onOpenHtmlModal, onOpenLinkMenu,
-    onBookmarkContextMenu, onActionError, state.appRuntime, state.defaultExpanded]);
+    onBookmarkContextMenu, onBookmarkElement, onActionError, state.appRuntime, state.defaultExpanded, touchViewport.isTouchWeb]);
 
   useEffect(() => {
     const body = bodyRef.current;
