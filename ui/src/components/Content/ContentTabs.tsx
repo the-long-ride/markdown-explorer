@@ -299,7 +299,7 @@ export function ContentTabs() {
           const closePhaseClass = closingTabPaths.has(tab.filePath)
             ? closingPhase === 'collapse' ? ' is-closing--collapse' : ' is-closing--fade'
             : '';
-          return <ContentTabItem key={tab.filePath} tab={tab} active={active} label={label}
+          return <ContentTabItem key={tab.filePath} tab={tab} active={active} label={label} language={currentLang}
             closePhaseClass={closePhaseClass} dragged={draggedTabPath === tab.filePath}
             closeLabel={t.tooltips.closeTab} dirty={dirty} dirtyLabel={editorT.unsavedChanges}
             draggedTabPathRef={draggedTabPathRef}

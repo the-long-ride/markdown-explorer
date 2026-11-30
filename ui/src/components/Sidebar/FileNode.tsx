@@ -1,6 +1,8 @@
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 import type { MdFile } from '../../types';
 import { MoreVerticalIcon } from '../shared/icons';
+import { buildTreeRowTouchSheet, createTouchRowHoldHandlers } from '../../mobile/touchContextMenus';
+import { requestOpenTouchActionSheet } from '../../mobile/useTouchHoldHelp';
 import { PinIcon } from './sidebarPinIcons';
 import { ScopeCheckbox, SidebarEntryCheckbox } from './SidebarTreeCheckboxes';
 import { useResolvedSidebarTreeEntry, useSidebarTreeEntry, type SidebarTreeEntryContextValue } from './sidebarTreeContext';
@@ -46,6 +48,20 @@ function FileNodeView({
     else if (entry.navigate) entry.navigate(file.fsPath);
   }, [entry, file, onNavigate]);
 
+  const touchHoldHandlers = useMemo(() => createTouchRowHoldHandlers((targetEl) => {
+    const menuBtn = targetEl.querySelector('.sidebar-tree-item__menu-button') as HTMLElement | null;
+    const canMenu = Boolean(onRequestItemMenu && (canRequestItemMenu?.({ kind: 'file', path: file.fsPath }) ?? true));
+    requestOpenTouchActionSheet(buildTreeRowTouchSheet({
+      label: displayName,
+      subtitle: file.relativePath,
+      language: entry.language,
+      itemActionsLabel,
+      canMenu,
+      onPrimary: openFile,
+      onOpenMenu: () => onRequestItemMenu?.({ kind: 'file', path: file.fsPath, anchor: menuBtn || targetEl }),
+    }));
+  }), [canRequestItemMenu, displayName, entry.language, file.fsPath, file.relativePath, itemActionsLabel, onRequestItemMenu, openFile]);
+
   return (
     <div
       className={`tree-file${entry.focusedKey === `file:${file.fsPath}` ? ' is-entry-focused' : ''}${isActive ? ' is-active' : ''}${isCursor ? ' is-cursor' : ''}${isPinned ? ' is-pinned' : ''}${scopeFocus?.editing ? ' is-scope-editing' : ''}${entry.isSelected(`file:${file.fsPath}`) ? ' is-selected' : ''}`}
@@ -55,6 +71,8 @@ function FileNodeView({
       data-sidebar-cursor-item="true"
       data-sidebar-kind="file"
       data-sidebar-id={file.fsPath}
+      data-touch-menu-row="true"
+      {...touchHoldHandlers}
       onFocus={(event) => { if (event.target === event.currentTarget) entry.rememberFocus('file', file.fsPath); }}
       onClick={(event) => { if (!document.activeElement?.closest('.sidebar-entry-input')) event.currentTarget.focus(); openFile(); }}
       onKeyDown={(event) => { if (event.key === 'Enter') openFile(); }}

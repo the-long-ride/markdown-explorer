@@ -96,6 +96,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--site-header-h, 4.5rem) + 0.75rem);
 }
 
 body {

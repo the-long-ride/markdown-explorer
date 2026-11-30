@@ -99,6 +99,11 @@
   transform: translateX(-50%) translateY(0);
 }
 
+.tooltip-container[aria-expanded="true"] .tooltip-text {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
 /* Viewport-clamped right-aligned tooltip for More Actions dropdown items */
 .toolbar-action-menu__panel .tooltip-container .tooltip-text {
   left: auto;

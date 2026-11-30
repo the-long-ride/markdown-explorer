@@ -14,6 +14,8 @@ import { getEditorUiTranslations } from '../../contexts/editorUiTranslations';
 import { documentSessionKey } from '../../editor/documentSession';
 import { isMarkdownEditingAvailable } from '../../editor/editingFeature';
 import { MarkdownEditingHeaderActions } from '../shared/MarkdownEditingHeaderActions';
+import { MindMapModeSwitch } from '../MindMap/MindMapModeSwitch';
+import { useMindMapNavigation } from '../../hooks/useMindMapNavigation';
 import { usePlatform } from '../../contexts/PlatformContext';
 import { useRequestWindowClose } from '../../hooks/useDirtyDocumentsGuard';
 import type { TabContextMenuAction } from '../shared/TabContextMenu';
@@ -66,8 +68,9 @@ export function DesktopTabBar({
   const themeToggleLabel = isDark ? t.topbar.switchToLightMode : t.topbar.switchToDarkMode;
   const workspaceTabs = tabs.filter((tab) => tab.kind !== 'home');
   const isNativeEditRuntime = state.appRuntime === 'desktop' || state.appRuntime === 'tauri' || state.appRuntime === 'vscode';
-  const isMarkdown = Boolean(state.currentFile && /\.mdx?$/i.test(state.currentFile));
+  const { viewMode, isMarkdownFile: isMarkdown, selectMindMapMode, selectDocumentEditMode } = useMindMapNavigation();
   const editingEnabled = isMarkdownEditingAvailable(state.settings);
+  const mobileFileLabel = state.relativePath?.split(/[\\/]/).filter(Boolean).pop() || state.workspaceName || '';
   const activeDocumentSession = state.currentFile
     ? state.documentSessions?.[documentSessionKey(state.currentFile)]
     : undefined;
@@ -293,7 +296,7 @@ export function DesktopTabBar({
               ? closingPhase === 'collapse' ? ' is-closing--collapse' : ' is-closing--fade'
               : '';
             return <DesktopTabItem key={tab.id} tab={tab} active={tab.id === activeTabId}
-              editing={editingTabId === tab.id} dragged={draggedTabId === tab.id}
+              editing={editingTabId === tab.id} dragged={draggedTabId === tab.id} language={currentLang}
               closePhaseClass={closePhaseClass} draftAlias={draftAlias} closeLabel={t.tooltips.closeTab}
               draggedTabIdRef={draggedTabIdRef} didDragRef={didDragRef} ghostRef={ghostRef}
               tabElementsRef={tabElementsRef} onDraftAliasChange={setDraftAlias}
@@ -323,6 +326,11 @@ export function DesktopTabBar({
           position={contextMenu} tabIndex={contextMenuTabIndex} tabCount={workspaceTabs.length}
           onAction={handleContextMenuAction} onClose={() => setContextMenu(null)} />
       )}
+      {mobileFileLabel && (
+        <button type="button" className="desktop-tabbar__mobile-title" onClick={onSidebarToggle} data-help-id="dock-files">
+          <span className="desktop-tabbar__mobile-title-text">{mobileFileLabel}</span>
+        </button>
+      )}
       <TooltipButton
         className="btn btn--icon desktop-tabbar__new topbar__new-workspace-btn topbar__action-btn"
         onClick={onNewTab}
@@ -330,8 +338,11 @@ export function DesktopTabBar({
         shortcut={getEnabledShortcut(state.settings, 'workspaceSelection')}
         icon={<PlusIcon />}
       />
+      {!isRevisionMode && isMarkdown && state.currentFile && (
+        <MindMapModeSwitch mode={viewMode} language={currentLang} onChange={selectMindMapMode} />
+      )}
       {editingEnabled && activeDocumentSession && state.currentFile && (
-        <MarkdownEditingHeaderActions filePath={state.currentFile} session={activeDocumentSession} labels={editorT} saveShortcut={getEnabledShortcut(state.settings, 'saveCurrentDocument')} editShortcut={getEnabledShortcut(state.settings, 'editCurrentDocument')} plainShortcut={getEnabledShortcut(state.settings, 'plainEditCurrentDocument')} onModeChange={setDocumentEditMode} onSave={saveDocument} />
+        <MarkdownEditingHeaderActions filePath={state.currentFile} session={activeDocumentSession} labels={editorT} saveShortcut={getEnabledShortcut(state.settings, 'saveCurrentDocument')} editShortcut={getEnabledShortcut(state.settings, 'editCurrentDocument')} plainShortcut={getEnabledShortcut(state.settings, 'plainEditCurrentDocument')} onModeChange={selectDocumentEditMode} onSave={saveDocument} />
       )}
       <DocumentHeaderActions
         onCollapseAll={onCollapseAll}

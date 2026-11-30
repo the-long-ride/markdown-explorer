@@ -14,6 +14,9 @@ import { TooltipButton } from '../shared/TooltipButton';
 import { EditIcon } from '../shared/icons';
 import { DocumentHeaderActions, NavigationHeaderActions } from '../shared/HeaderActionGroups';
 import { MarkdownEditingHeaderActions } from '../shared/MarkdownEditingHeaderActions';
+import { MindMapModeSwitch } from '../MindMap/MindMapModeSwitch';
+import { useMindMapNavigation } from '../../hooks/useMindMapNavigation';
+import { useMobileWebViewport } from '../../mobile/viewportMode';
 import { ToolbarActionMenu } from '../shared/ToolbarActionMenu';
 import { WebDemoNavActions } from './WebDemoNavActions';
 import { supportsWorkspaceInsights } from '../../insights/runtimeCapabilities';
@@ -113,7 +116,8 @@ export function Topbar({
   const activeDocumentSession = state.currentFile
     ? state.documentSessions?.[documentSessionKey(state.currentFile)]
     : undefined;
-  const isMarkdown = Boolean(state.currentFile && /\.mdx?$/i.test(state.currentFile));
+  const { viewMode, isMarkdownFile: isMarkdown, selectMindMapMode, selectDocumentEditMode } = useMindMapNavigation();
+  const mobileViewport = useMobileWebViewport(state.appRuntime);
   const editingEnabled = isMarkdownEditingAvailable(state.settings);
   const showEditInMoreActions = state.appRuntime === 'desktop' || state.appRuntime === 'tauri' || (state.appRuntime === 'vscode' && !editingEnabled);
   const canUseEditAction = Boolean(
@@ -170,6 +174,7 @@ export function Topbar({
             <span
               key={index}
               className={`topbar__breadcrumb-item${item.isBold ? ' topbar__breadcrumb-item--file' : ' topbar__breadcrumb-item--dir'}`}
+              onClick={item.isBold && mobileViewport.isPhoneWeb ? toggleSidebar : undefined}
             >
               {index > 0 && <span className="sep">/</span>}
               <span className={`topbar__breadcrumb-part${item.isBold ? ' topbar__breadcrumb-part--bold' : ''}${item.isEllipsis ? ' topbar__breadcrumb-part--ellipsis' : ''}`}>{item.text}</span>
@@ -179,9 +184,13 @@ export function Topbar({
         {state.relativePath && state.relativePath !== 'Welcome Page' && <span className="tooltip-text"><span className="tooltip-content-wrap">{breakablePath}</span></span>}
       </div>
 
+      {!isRevisionMode && isMarkdown && state.currentFile && (
+        <MindMapModeSwitch mode={viewMode} language={currentLang} onChange={selectMindMapMode} />
+      )}
+
       <div className="topbar__actions">
         {!isRevisionMode && editingEnabled && activeDocumentSession && state.currentFile && (
-          <MarkdownEditingHeaderActions filePath={state.currentFile} session={activeDocumentSession} labels={editorT} saveShortcut={getEnabledShortcut(state.settings, 'saveCurrentDocument')} editShortcut={getEnabledShortcut(state.settings, 'editCurrentDocument')} plainShortcut={getEnabledShortcut(state.settings, 'plainEditCurrentDocument')} onModeChange={setDocumentEditMode} onSave={saveDocument} />
+          <MarkdownEditingHeaderActions filePath={state.currentFile} session={activeDocumentSession} labels={editorT} saveShortcut={getEnabledShortcut(state.settings, 'saveCurrentDocument')} editShortcut={getEnabledShortcut(state.settings, 'editCurrentDocument')} plainShortcut={getEnabledShortcut(state.settings, 'plainEditCurrentDocument')} onModeChange={selectDocumentEditMode} onSave={saveDocument} />
         )}
         <DocumentHeaderActions onCollapseAll={onCollapseAll} onExpandAll={onExpandAll} onCopyFile={onCopyFile} canCopyFile={!isRevisionMode && !!state.currentFile} />
         {state.appRuntime === 'vscode' && (

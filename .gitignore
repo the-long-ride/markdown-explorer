@@ -39,6 +39,8 @@ desktop-tauri/src-tauri/target*/
 
 # Coverage
 coverage/
+test-results/
+playwright-report/
 
 # Agents
 .agents/

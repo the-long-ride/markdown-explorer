@@ -23,6 +23,22 @@ import {
   type WikiResolution,
 } from '../markdown/wikiLinks';
 import { getActiveDocumentBody } from '../document/activeDocumentRoot';
+import type { MindMapViewMode, SavedGraphViewState } from '../mindmap/types';
+import {
+  createHistoryState,
+  getCurrentHistoryEntry,
+  pushHistoryPath,
+  pushLeafFromGraph,
+  stepHistoryBack,
+  stepHistoryForward,
+  updateHistoryGraphState,
+  updateHistoryViewMode,
+  type NavigationHistoryEntry,
+  type NavigationHistoryState,
+  type OpenedFromGraphOrigin,
+} from './navigationHistoryModel';
+
+export type { NavigationHistoryEntry, OpenedFromGraphOrigin };
 
 export interface WikiNavigationResolver {
   resolve: (rawTarget: string, sourceDocumentPath: string) => WikiResolution | Promise<WikiResolution>;
@@ -36,16 +52,17 @@ interface NavigationContextValue {
   forward: () => void;
   canGoBack: boolean;
   canGoForward: boolean;
+  currentEntry: NavigationHistoryEntry | null;
+  viewMode: MindMapViewMode;
+  graphState?: SavedGraphViewState;
+  openedFromGraph: OpenedFromGraphOrigin | null;
+  setViewMode: (mode: MindMapViewMode) => void;
+  updateGraphState: (snapshot: SavedGraphViewState) => void;
+  openLeafFromGraph: (leafPath: string, openAsGraph: boolean, originLabel: string, snapshot: SavedGraphViewState) => void;
 }
 
 const NavigationContext = createContext<NavigationContextValue | null>(null);
 const DEFAULT_SCOPE_ID = 'default';
-
-interface HistoryState {
-  stack: string[];
-  index: number;
-  isNavigatingHistory: boolean;
-}
 
 interface WikiNavigateEventDetail {
   rawTarget: string;
@@ -146,12 +163,14 @@ export function WorkspaceNavigationProvider({ children }: { children: React.Reac
 }
 
 function NavigationProviderCore({ children, wikiResolver }: { children: React.ReactNode; wikiResolver?: WikiNavigationResolver }) {
-  const { navigate } = useAppState();
-  const historiesRef = useRef<Record<string, HistoryState>>({});
+  const { state, navigate } = useAppState();
+  const historiesRef = useRef<Record<string, NavigationHistoryState>>({});
   const scopeRef = useRef(DEFAULT_SCOPE_ID);
+  const currentFileRef = useRef<string | null>(state?.currentFile ?? null);
+  currentFileRef.current = state?.currentFile ?? null;
   const wikiFragmentCleanupRef = useRef<(() => void) | null>(null);
   const wikiNavigationGenerationRef = useRef(0);
-  const [version, forceUpdate] = useReducer((state: number) => state + 1, 0);
+  const [version, forceUpdate] = useReducer((count: number) => count + 1, 0);
 
   useEffect(() => () => {
     wikiNavigationGenerationRef.current += 1;
@@ -160,7 +179,7 @@ function NavigationProviderCore({ children, wikiResolver }: { children: React.Re
   }, []);
 
   const getHistory = useCallback((scopeId = scopeRef.current) => {
-    if (!historiesRef.current[scopeId]) historiesRef.current[scopeId] = { stack: [], index: -1, isNavigatingHistory: false };
+    if (!historiesRef.current[scopeId]) historiesRef.current[scopeId] = createHistoryState();
     return historiesRef.current[scopeId];
   }, []);
 
@@ -174,17 +193,30 @@ function NavigationProviderCore({ children, wikiResolver }: { children: React.Re
 
   const push = useCallback((fsPath: string) => {
     const history = getHistory();
-    if (history.isNavigatingHistory) {
-      history.isNavigatingHistory = false;
-      forceUpdate();
-      return;
-    }
-    if (history.index >= 0 && history.stack[history.index] === fsPath) return;
-    history.stack = history.stack.slice(0, history.index + 1);
-    history.stack.push(fsPath);
-    history.index = history.stack.length - 1;
-    forceUpdate();
+    if (pushHistoryPath(history, fsPath)) forceUpdate();
   }, [getHistory]);
+
+  const setViewMode = useCallback((mode: MindMapViewMode) => {
+    const history = getHistory();
+    if (updateHistoryViewMode(history, currentFileRef.current, mode)) forceUpdate();
+  }, [getHistory]);
+
+  const updateGraphState = useCallback((snapshot: SavedGraphViewState) => {
+    const history = getHistory();
+    updateHistoryGraphState(history, currentFileRef.current, snapshot);
+  }, [getHistory]);
+
+  const openLeafFromGraph = useCallback((
+    leafPath: string,
+    openAsGraph: boolean,
+    originLabel: string,
+    snapshot: SavedGraphViewState,
+  ) => {
+    const history = getHistory();
+    pushLeafFromGraph(history, currentFileRef.current, originLabel, snapshot, leafPath, openAsGraph);
+    navigate(leafPath);
+    forceUpdate();
+  }, [getHistory, navigate]);
 
   const navigateWikiLink = useCallback(async (rawTarget: string, sourceDocumentPath: string): Promise<WikiResolution> => {
     const generation = ++wikiNavigationGenerationRef.current;
@@ -212,26 +244,40 @@ function NavigationProviderCore({ children, wikiResolver }: { children: React.Re
 
   const back = useCallback(() => {
     const history = getHistory();
-    if (history.index <= 0) return;
-    history.isNavigatingHistory = true;
-    history.index -= 1;
-    navigate(history.stack[history.index]);
+    const target = stepHistoryBack(history);
+    if (!target) return;
+    navigate(target.fsPath);
     forceUpdate();
   }, [getHistory, navigate]);
 
   const forward = useCallback(() => {
     const history = getHistory();
-    if (history.index >= history.stack.length - 1) return;
-    history.isNavigatingHistory = true;
-    history.index += 1;
-    navigate(history.stack[history.index]);
+    const target = stepHistoryForward(history);
+    if (!target) return;
+    navigate(target.fsPath);
     forceUpdate();
   }, [getHistory, navigate]);
 
   const value = useMemo<NavigationContextValue>(() => {
     const history = getHistory();
-    return { push, setScope, navigateWikiLink, back, forward, canGoBack: history.index > 0, canGoForward: history.index < history.stack.length - 1 };
-  }, [back, forward, getHistory, navigateWikiLink, push, setScope, version]);
+    const currentEntry = getCurrentHistoryEntry(history);
+    return {
+      push,
+      setScope,
+      navigateWikiLink,
+      back,
+      forward,
+      canGoBack: history.index > 0,
+      canGoForward: history.index < history.stack.length - 1,
+      currentEntry,
+      viewMode: currentEntry?.viewMode ?? 'page',
+      graphState: currentEntry?.graphState,
+      openedFromGraph: currentEntry?.openedFromGraph ?? null,
+      setViewMode,
+      updateGraphState,
+      openLeafFromGraph,
+    };
+  }, [back, forward, getHistory, navigateWikiLink, openLeafFromGraph, push, setScope, setViewMode, updateGraphState, version]);
 
   return <NavigationContext.Provider value={value}>{children}</NavigationContext.Provider>;
 }

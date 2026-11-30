@@ -9,11 +9,13 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import type { IncomingMessage, ServerResponse } from 'http';
 import { copyFileSync, mkdirSync, existsSync, readdirSync, readFileSync, statSync } from 'fs';
-import { extname, join, resolve, sep } from 'path';
+import { dirname, extname, join, resolve, sep } from 'path';
+import { fileURLToPath } from 'url';
 
+const CONFIG_DIR = dirname(fileURLToPath(import.meta.url));
 const PAGES_BASE = '/markdown-explorer';
 const APP_BASE = `${PAGES_BASE}/app`;
-const WEBSITE_DIR = resolve(__dirname, '../website');
+const WEBSITE_DIR = resolve(CONFIG_DIR, '../website');
 
 const STATIC_MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -134,7 +136,7 @@ function serveWebsiteLandingPlugin(): Plugin {
 const LAZY_CHUNKS = ['vendor-mermaid', 'vendor-hljs', 'katex', 'vendor-chart', 'vendor-react', 'translationsData'];
 
 export default defineConfig({
-  root: __dirname,
+  root: CONFIG_DIR,
   plugins: [
     serveWebsiteLandingPlugin(),
     react(),
@@ -144,8 +146,8 @@ export default defineConfig({
       name: 'copy-fonts',
       enforce: 'post',
       writeBundle() {
-        const srcRoot = resolve(__dirname, '../ui/assets/fonts');
-        const destRoot = resolve(__dirname, 'dist/assets/fonts');
+        const srcRoot = resolve(CONFIG_DIR, '../ui/assets/fonts');
+        const destRoot = resolve(CONFIG_DIR, 'dist/assets/fonts');
         if (!existsSync(srcRoot)) return;
         function copyDir(src: string, dest: string) {
           mkdirSync(dest, { recursive: true });
@@ -201,8 +203,8 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
-        main: resolve(__dirname, 'index.html'),
-        features: resolve(__dirname, 'features/index.html'),
+        main: resolve(CONFIG_DIR, 'index.html'),
+        features: resolve(CONFIG_DIR, 'features/index.html'),
       },
       output: {
         manualChunks: (id) => {
@@ -222,7 +224,7 @@ export default defineConfig({
   resolve: {
     alias: {
       // Allow website-app/src to import from ui/src directly
-      '@ui': resolve(__dirname, '../ui/src'),
+      '@ui': resolve(CONFIG_DIR, '../ui/src'),
     },
   },
 });

@@ -236,7 +236,7 @@ let _TRANSLATIONS: Record<string, Translations> = {
       scrollToTop: "Scroll to Top",
       newTab: "New workspace tab",
       closeModal: "Close modal",
-      closeTab: "Close Tab",
+      closeTab: "Close tab",
       openChangelog: "Open the changelog on GitHub in your browser",
       locateFile: "Locate file", cancelScan: "Cancel scan", reloadWindow: "Reload Window",
     },

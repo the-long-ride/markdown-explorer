@@ -56,6 +56,8 @@ Follow `.github/STORE_PUBLISHING.md` and store workflow requirements for credent
 
 Installer-created shell hooks and associations are removed without deleting user workspaces or imported documentation.
 
+Both Windows uninstallers offer an opt-in full cleanup (the uninstall checkbox, or `--delete-app-data` / `/DELETEAPPDATA` for silent uninstalls) that removes every settings, cache, WebView/Chromium profile, updater and `%TEMP%` folder the app creates for the current user. Updates never run it.
+
 ## Source traceability
 
 | Kind | Path | Purpose |

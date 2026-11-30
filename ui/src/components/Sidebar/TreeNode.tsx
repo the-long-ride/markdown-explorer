@@ -1,6 +1,9 @@
-import { useState, useCallback, useEffect, useRef, memo } from 'react';
+import { getMobileTranslations } from '../../mobile/mobileTranslations';
+import { useState, useCallback, useEffect, useMemo, useRef, memo } from 'react';
 import type { FolderNode, MdFile } from '../../types';
 import { FolderIcon, FolderChevronIcon, MoreVerticalIcon } from '../shared/icons';
+import { buildTreeRowTouchSheet, createTouchRowHoldHandlers } from '../../mobile/touchContextMenus';
+import { requestOpenTouchActionSheet } from '../../mobile/useTouchHoldHelp';
 import { PinIcon } from './sidebarPinIcons';
 import { ScopeCheckbox, SidebarEntryCheckbox } from './SidebarTreeCheckboxes';
 import { sidebarTreeForcesOpen, useResolvedSidebarTreeEntry, useSidebarTreeEntry, type SidebarTreeEntryContextValue } from './sidebarTreeContext';
@@ -119,6 +122,21 @@ function FolderNodeViewImpl({
   const isCursor = cursorMode && cursorItemId === folderCursorId;
   const isPinned = ordering.pinnedKeys.has(`folder:${node.path}`);
 
+  const folderTouchHold = useMemo(() => createTouchRowHoldHandlers((targetEl) => {
+    const menuBtn = targetEl.querySelector('.sidebar-tree-item__menu-button') as HTMLElement | null;
+    const canMenu = Boolean(onRequestItemMenu && (canRequestItemMenu?.({ kind: 'folder', path: node.path }) ?? true));
+    requestOpenTouchActionSheet(buildTreeRowTouchSheet({
+      label: node.name,
+      subtitle: node.path,
+      language: entry.language,
+      itemActionsLabel,
+      primaryLabel: getMobileTranslations(entry.language).actionSheet[isOpen ? 'collapseFolder' : 'expandFolder'],
+      canMenu,
+      onPrimary: toggle,
+      onOpenMenu: () => onRequestItemMenu?.({ kind: 'folder', path: node.path, anchor: menuBtn || targetEl }),
+    }));
+  }), [canRequestItemMenu, entry.language, isOpen, itemActionsLabel, node.name, node.path, onRequestItemMenu, toggle]);
+
   return (
     <div
       className={`tree-folder${isOpen ? ' is-open' : ''}${isPinned ? ' is-pinned' : ''}${scopeFocus.editing ? ' is-scope-editing' : ''}`}
@@ -126,6 +144,8 @@ function FolderNodeViewImpl({
     >
       <div
         className={`tree-folder__header${entry.focusedKey === `folder:${node.path}` ? ' is-entry-focused' : ''}${isCursor ? ' is-cursor' : ''}${entry.isSelected(`folder:${node.path}`) ? ' is-selected' : ''}`}
+        data-touch-menu-row="true"
+        {...folderTouchHold}
         onFocus={(event) => { if (event.target === event.currentTarget) entry.rememberFocus('folder', node.path); }}
         onClick={(event) => { if (!document.activeElement?.closest('.sidebar-entry-input')) event.currentTarget.focus(); activate(); }}
         onKeyDown={(event) => {

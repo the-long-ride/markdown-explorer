@@ -8,6 +8,7 @@ import type { TocEntry } from '../../types';
 import { ChevronUpIcon } from '../shared/icons';
 import { useResetOnChange } from '../../hooks/useResetOnChange';
 import { getTranslations } from '../../contexts/translations';
+import { useMobileWebViewport } from '../../mobile/viewportMode';
 import {
   getActiveDocumentBody,
   getActiveDocumentScroll,
@@ -95,7 +96,8 @@ function useActiveTocId(toc: readonly TocEntry[], renderKey: string | number, ro
 }
 
 export function TableOfContents({ variant = 'panel', entries, rootId, documentKey }: TableOfContentsProps) {
-  const { state } = useAppState();
+  const { state, dispatch } = useAppState();
+  const touchViewport = useMobileWebViewport(state.appRuntime);
   const toc = entries ?? state.toc;
   const renderKey = documentKey ?? state.renderVersion;
   const [compactOpen, setCompactOpen] = useState(false);
@@ -147,6 +149,9 @@ export function TableOfContents({ variant = 'panel', entries, rootId, documentKe
           onClick={() => {
             scrollTo(entry.id);
             if (closeOnSelect) setCompactOpen(false);
+            if (!closeOnSelect && touchViewport.isTouchWeb) {
+              if (!state.tocCollapsed) dispatch({ type: 'TOGGLE_TOC' });
+            }
           }}
           data-hover-tooltip={entry.text}
           data-hover-tooltip-pos="left"

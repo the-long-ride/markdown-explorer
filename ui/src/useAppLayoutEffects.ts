@@ -15,6 +15,7 @@ interface AppLayoutEffectsArgs {
   bridge: any;
   dispatch: (action: any) => void;
   termsAccepted: boolean;
+  touchGuideOpen?: boolean;
   themeOnboardingComplete: boolean;
   updatePromptOpen?: boolean;
   setSidebarCursorMode: (value: boolean) => void;
@@ -49,6 +50,7 @@ export function useAppLayoutEffects({
   bridge,
   dispatch,
   termsAccepted,
+  touchGuideOpen = false,
   themeOnboardingComplete,
   updatePromptOpen = false,
   setSidebarCursorMode,
@@ -77,7 +79,7 @@ export function useAppLayoutEffects({
   onToggleActiveHtmlDocumentPreview,
   toggleFullscreen,
 }: AppLayoutEffectsArgs) {
-  const themeOnboardingOpen = termsAccepted && !themeOnboardingComplete && !updatePromptOpen;
+  const themeOnboardingOpen = termsAccepted && !touchGuideOpen && !themeOnboardingComplete && !updatePromptOpen;
 
   const closeSidebarCursorMode = useCallback(() => {
     setSidebarCursorMode(false);

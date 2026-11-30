@@ -43,14 +43,20 @@
     justify-content: space-between;
     align-items: center;
     margin-top: 0.3rem;
-    gap: 0.2rem;
+    gap: 0.4rem;
     box-sizing: border-box;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-links::-webkit-scrollbar {
+    display: none;
   }
 
   .nav-dropdown-wrap,
   .nav-links a {
-    flex: 1 1 0;
-    min-width: 0;
+    flex: 1 0 auto;
+    min-width: max-content;
     text-align: center;
     justify-content: center;
     display: inline-flex;
@@ -107,6 +113,10 @@
     width: 100%;
     justify-content: center;
     text-align: center;
+  }
+
+  .nav-links .button {
+    width: auto;
   }
 
   /* Less Content & Compact Cards in Capabilities Section */

@@ -19,7 +19,7 @@ describe('website interactive feature demo studio contracts', () => {
     expect(siteFeaturesHtml).toContain('mde-demo-select');
 
     expect(appFeaturesHtml).toContain('src="/src/features-main.tsx"');
-    expect(viteConfig).toContain("features: resolve(__dirname, 'features/index.html')");
+    expect(viteConfig).toContain("features: resolve(CONFIG_DIR, 'features/index.html')");
     expect(featuresMain).toContain('<FeaturesStudioApp />');
   });
 

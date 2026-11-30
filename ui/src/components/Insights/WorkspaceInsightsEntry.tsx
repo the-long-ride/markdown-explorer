@@ -9,6 +9,7 @@ import { useWorkspaceInsights } from '../../insights/useWorkspaceInsights';
 import { WORKSPACE_INSIGHTS_TOGGLE_EVENT } from '../shared/ToolbarActionMenu';
 import { WorkspaceInsightsPanel } from './WorkspaceInsightsPanel';
 import { jumpToLintLocation, type JumpLocation } from '../../insights/jumpToLocation';
+import { publishMindMapInsightsSnapshot } from '../../mindmap/mindmapInsightsBridge';
 import type { MediaGallery } from '../Modal/mediaGallery';
 
 export interface WorkspaceInsightsEntryProps {
@@ -55,6 +56,10 @@ export function WorkspaceInsightsEntry({ onPanelOpenChange, onOpenMedia }: Works
   }, [workspaceKey, state.sidebarCollapsed, session.panelOpen, state.settings.insightsEnabled]);
   useEffect(() => { const reload = () => setInsightsConfig(loadInsightsSettingsConfig()); window.addEventListener(INSIGHTS_SETTINGS_CHANGED_EVENT, reload); return () => window.removeEventListener(INSIGHTS_SETTINGS_CHANGED_EVENT, reload); }, []);
   useEffect(() => { onPanelOpenChange?.(session.panelOpen); }, [onPanelOpenChange, session.panelOpen]);
+  useEffect(() => {
+    publishMindMapInsightsSnapshot(state.settings.insightsEnabled ? session.snapshot : null);
+    return () => publishMindMapInsightsSnapshot(null);
+  }, [session.snapshot, state.settings.insightsEnabled]);
   useEffect(() => {
     const handleToggle = () => {
       if (session.panelOpen) session.closePanel();
