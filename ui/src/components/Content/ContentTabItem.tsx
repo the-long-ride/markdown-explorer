@@ -1,9 +1,9 @@
-import { useCallback, useMemo, type MutableRefObject } from 'react';
+import { useCallback, type MutableRefObject } from 'react';
 import type { ContentTab } from '../../types';
 import { CloseIcon, MoreVerticalIcon } from '../shared/icons';
 import { TooltipButton } from '../shared/TooltipButton';
 import { getMobileTranslations } from '../../mobile/mobileTranslations';
-import { buildTabTouchSheet, createTouchRowHoldHandlers } from '../../mobile/touchContextMenus';
+import { buildTabTouchSheet, useTouchRowHoldHandlers } from '../../mobile/touchContextMenus';
 import { requestOpenTouchActionSheet } from '../../mobile/useTouchHoldHelp';
 
 interface ContentTabItemProps {
@@ -47,7 +47,7 @@ export function ContentTabItem({
       onClose: () => onClose(tab.filePath),
     }));
   }, [closeLabel, label, language, onActivate, onClose, onOpenContextMenu, tab.filePath, tab.relativePath]);
-  const touchHold = useMemo(() => createTouchRowHoldHandlers(openTouchSheet), [openTouchSheet]);
+  const touchHold = useTouchRowHoldHandlers(openTouchSheet);
 
   const startDrag = (event: React.PointerEvent<HTMLDivElement>) => {
     touchHold.onPointerDown(event);
@@ -101,6 +101,7 @@ export function ContentTabItem({
         onActivate(tab.filePath);
       }}
       onContextMenu={(event) => {
+        if (touchHold.onContextMenu(event)) return;
         event.preventDefault(); event.stopPropagation();
         onOpenContextMenu({ filePath: tab.filePath, x: event.clientX, y: event.clientY });
       }}

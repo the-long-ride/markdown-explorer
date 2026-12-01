@@ -132,7 +132,7 @@ export const Content = memo(function Content({
 
   const hasRenderableDocumentContent = Boolean(state.contentHtml) || isHtmlDocument || Boolean(currentDocumentSession);
   const isGraphMode = Boolean(
-    viewMode === 'graph'
+    state.settings.graphCardsEnabled !== false && viewMode === 'graph'
     && isMarkdownFile
     && !state.splitView?.enabled
     && !state.isLoading
@@ -199,7 +199,7 @@ export const Content = memo(function Content({
   }, [showActionNotice]);
 
   const documentOverlays = useDocumentOverlays({
-    state, bridge, bodyRef, onImageClick,
+    state, bridge, bodyRef, onImageClick, navigate,
     document: {
       filePath: state.currentFile, relativePath: state.relativePath, contentHtml: state.contentHtml,
       renderVersion: state.renderVersion, markdownSource: hostHtmlMarkdownSource, sourceDocumentText, isFullHtmlPreview,
@@ -268,7 +268,7 @@ export const Content = memo(function Content({
           htmlMarkdownRender={htmlMarkdownRender} htmlDocumentPreviewEnabled={htmlDocumentPreviewEnabled}
           allowUpstreamHtmlPreview={allowUpstreamHtmlPreview}
           previewNotice={previewNotice} frontmatterEntries={fmEntries}
-          openedFromGraph={openedFromGraph} onBackToGraph={back}
+          openedFromGraph={state.settings.graphCardsEnabled !== false ? openedFromGraph : null} onBackToGraph={back}
           onCancelWorkspaceScan={onCancelWorkspaceScan} onOpenWorkspaceAgain={handleOpenWorkspaceAgain}
           onDeleteUnavailableWorkspace={handleDeleteUnavailableWorkspace} onUpdateSettings={updateSettings}
           onRefresh={refresh} onHtmlPolicyReport={handleHtmlPolicyReport}

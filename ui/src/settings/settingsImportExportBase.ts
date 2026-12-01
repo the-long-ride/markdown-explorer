@@ -211,6 +211,7 @@ function normalizeSettings(value: unknown, isDesktop: boolean): AppSettings {
     documentConversion: raw.documentConversion === true,
     historySidebarEnabled: raw.historySidebarEnabled === true,
     markdownEditingEnabled: raw.markdownEditingEnabled !== false,
+    graphCardsEnabled: raw.graphCardsEnabled !== false,
     scopeFocus: normalizeScopeFocus(raw.scopeFocus),
     searchScopeFocus: normalizeScopeFocus(raw.searchScopeFocus),
     sidebarPinnedItems: normalizeSidebarPinnedItems(raw.sidebarPinnedItems, maxPinnedItems),

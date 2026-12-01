@@ -2,6 +2,14 @@ import { describe, expect, test, vi } from 'vitest';
 import { resolveRenderedLink } from '../../../../ui/src/dom/linkContextMenu';
 
 describe('resolveRenderedLink', () => {
+  test.each(['http', 'https'])('inherits %s for protocol-relative web links instead of making file URLs', (protocol) => {
+    const anchor = document.createElement('a');
+    anchor.setAttribute('href', '//cdn.example.test/guide?q=1#details');
+    expect(resolveRenderedLink(anchor, '/docs/scoped.md', `${protocol}://explorer.test/app/`)).toMatchObject({
+      kind: 'web', resolved: `${protocol}://cdn.example.test/guide?q=1#details`, openable: true, copyable: true,
+    });
+  });
+
   test('normalizes web URLs', () => {
     const anchor = document.createElement('a');
     anchor.href = 'https://example.com/a';
@@ -101,5 +109,3 @@ describe('copyImage module', () => {
     vi.restoreAllMocks();
   });
 });
-
-

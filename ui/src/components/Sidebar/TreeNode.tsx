@@ -1,8 +1,8 @@
 import { getMobileTranslations } from '../../mobile/mobileTranslations';
-import { useState, useCallback, useEffect, useMemo, useRef, memo } from 'react';
+import { useState, useCallback, useEffect, useRef, memo } from 'react';
 import type { FolderNode, MdFile } from '../../types';
 import { FolderIcon, FolderChevronIcon, MoreVerticalIcon } from '../shared/icons';
-import { buildTreeRowTouchSheet, createTouchRowHoldHandlers } from '../../mobile/touchContextMenus';
+import { buildTreeRowTouchSheet, useTouchRowHoldHandlers } from '../../mobile/touchContextMenus';
 import { requestOpenTouchActionSheet } from '../../mobile/useTouchHoldHelp';
 import { PinIcon } from './sidebarPinIcons';
 import { ScopeCheckbox, SidebarEntryCheckbox } from './SidebarTreeCheckboxes';
@@ -122,7 +122,7 @@ function FolderNodeViewImpl({
   const isCursor = cursorMode && cursorItemId === folderCursorId;
   const isPinned = ordering.pinnedKeys.has(`folder:${node.path}`);
 
-  const folderTouchHold = useMemo(() => createTouchRowHoldHandlers((targetEl) => {
+  const folderTouchHold = useTouchRowHoldHandlers((targetEl) => {
     const menuBtn = targetEl.querySelector('.sidebar-tree-item__menu-button') as HTMLElement | null;
     const canMenu = Boolean(onRequestItemMenu && (canRequestItemMenu?.({ kind: 'folder', path: node.path }) ?? true));
     requestOpenTouchActionSheet(buildTreeRowTouchSheet({
@@ -135,7 +135,7 @@ function FolderNodeViewImpl({
       onPrimary: toggle,
       onOpenMenu: () => onRequestItemMenu?.({ kind: 'folder', path: node.path, anchor: menuBtn || targetEl }),
     }));
-  }), [canRequestItemMenu, entry.language, isOpen, itemActionsLabel, node.name, node.path, onRequestItemMenu, toggle]);
+  });
 
   return (
     <div
@@ -155,6 +155,7 @@ function FolderNodeViewImpl({
           }
         }}
         onContextMenu={(event) => {
+          if (folderTouchHold.onContextMenu(event)) return;
           if (onRequestItemMenu && (canRequestItemMenu?.({ kind: 'folder', path: node.path }) ?? true)) {
             event.preventDefault();
             event.stopPropagation();

@@ -1,7 +1,7 @@
-import { memo, useCallback, useMemo } from 'react';
+import { memo, useCallback } from 'react';
 import type { MdFile } from '../../types';
 import { MoreVerticalIcon } from '../shared/icons';
-import { buildTreeRowTouchSheet, createTouchRowHoldHandlers } from '../../mobile/touchContextMenus';
+import { buildTreeRowTouchSheet, useTouchRowHoldHandlers } from '../../mobile/touchContextMenus';
 import { requestOpenTouchActionSheet } from '../../mobile/useTouchHoldHelp';
 import { PinIcon } from './sidebarPinIcons';
 import { ScopeCheckbox, SidebarEntryCheckbox } from './SidebarTreeCheckboxes';
@@ -48,7 +48,7 @@ function FileNodeView({
     else if (entry.navigate) entry.navigate(file.fsPath);
   }, [entry, file, onNavigate]);
 
-  const touchHoldHandlers = useMemo(() => createTouchRowHoldHandlers((targetEl) => {
+  const touchHoldHandlers = useTouchRowHoldHandlers((targetEl) => {
     const menuBtn = targetEl.querySelector('.sidebar-tree-item__menu-button') as HTMLElement | null;
     const canMenu = Boolean(onRequestItemMenu && (canRequestItemMenu?.({ kind: 'file', path: file.fsPath }) ?? true));
     requestOpenTouchActionSheet(buildTreeRowTouchSheet({
@@ -60,7 +60,7 @@ function FileNodeView({
       onPrimary: openFile,
       onOpenMenu: () => onRequestItemMenu?.({ kind: 'file', path: file.fsPath, anchor: menuBtn || targetEl }),
     }));
-  }), [canRequestItemMenu, displayName, entry.language, file.fsPath, file.relativePath, itemActionsLabel, onRequestItemMenu, openFile]);
+  });
 
   return (
     <div
@@ -77,6 +77,7 @@ function FileNodeView({
       onClick={(event) => { if (!document.activeElement?.closest('.sidebar-entry-input')) event.currentTarget.focus(); openFile(); }}
       onKeyDown={(event) => { if (event.key === 'Enter') openFile(); }}
       onContextMenu={(event) => {
+        if (touchHoldHandlers.onContextMenu(event)) return;
         if (onRequestItemMenu && (canRequestItemMenu?.({ kind: 'file', path: file.fsPath }) ?? true)) {
           event.preventDefault();
           event.stopPropagation();

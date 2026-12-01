@@ -212,6 +212,12 @@ describe('parseSettingsImport', () => {
     expect(() => parseSettingsImport('{bad json', false)).toThrow('not valid JSON');
   });
 
+  test('defaults missing Graph Cards preferences on and preserves an explicit opt-out', () => {
+    expect(parseSettingsImport(JSON.stringify(validEnvelope), false).settings.graphCardsEnabled).toBe(true);
+    const disabled = { ...validEnvelope, payload: { ...validEnvelope.payload, settings: { graphCardsEnabled: false } } };
+    expect(parseSettingsImport(JSON.stringify(disabled), false).settings.graphCardsEnabled).toBe(false);
+  });
+
   test('non-object JSON throws does not contain settings data', () => {
     expect(() => parseSettingsImport('42', false)).toThrow('does not contain settings data');
     expect(() => parseSettingsImport('"string"', false)).toThrow('does not contain settings data');

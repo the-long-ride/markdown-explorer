@@ -85,6 +85,10 @@ describe('MobileThumbDock', () => {
     expect(screen.getByRole('menuitem', { name: 'Inline Edit' })).toBeDisabled();
     expect(screen.getByRole('menuitem', { name: 'Graph Cards' })).toBeDisabled();
 
+    rerender(<MobileThumbDock visible activeDrawer="mode" documentViewMode="rendered" canGraph={false} graphCardsEnabled={false} canEdit={false} canToc={false} onToggleDrawer={onToggleDrawer} onSelectDocumentMode={onSelectDocumentMode} />);
+    expect(screen.queryByRole('menuitem', { name: 'Graph Cards' })).not.toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Rendered' })).toBeEnabled();
+
     // Cover plain & graph mode labels and other activeDrawer states
     for (const mode of ['plain', 'graph'] as const) {
       rerender(

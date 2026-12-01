@@ -72,7 +72,12 @@
 :root[data-theme][data-theme-style="cyberpunk"] :is(.sidebar, .workspace-insights, .toc-panel) {
   border: 0 !important; border-radius: 0 !important;
   background: color-mix(in srgb, var(--bg-s) 68%, transparent) !important;
-  backdrop-filter: blur(12px) !important; position: relative; z-index: 1;
+  backdrop-filter: blur(12px) !important;
+}
+/* Adaptive drawers must stay out of the reading pane's flex layout. */
+:root[data-theme][data-theme-style="cyberpunk"] .app:not(.app--mobile-web):not(.app--tablet-web) :is(.sidebar, .workspace-insights, .toc-panel) {
+  position: relative;
+  z-index: 1;
 }
 :root[data-theme][data-theme-style="cyberpunk"] .sidebar {
   clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%) !important;

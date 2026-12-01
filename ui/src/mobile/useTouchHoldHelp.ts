@@ -65,6 +65,8 @@ function resolveHelpTarget(rawTarget: EventTarget | null): HTMLElement | null {
 
   const candidate = element.closest(HELP_TARGET_SELECTOR) as HTMLElement | null;
   if (!candidate) return null;
+  // Rows own their action-sheet gesture; do not also open tooltip Help for them.
+  if (candidate.matches('[data-touch-menu-row="true"]')) return null;
 
   const isRowWithoutHelpId = !candidate.hasAttribute('data-help-id')
     && candidate.matches('[data-touch-menu-row="true"], .content-tab, .desktop-tab, .file-node, .tree-folder__header, .mobile-more-sheet__tab');

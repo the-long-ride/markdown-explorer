@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useAppState } from '../contexts/AppStateContext';
 import { useNavigation } from '../contexts/NavigationContext';
 import { documentSessionKey, type MarkdownEditMode } from '../editor/documentSession';
@@ -14,6 +14,10 @@ export function useMindMapNavigation() {
   }
   const viewMode: MindMapViewMode = navigation?.viewMode ?? 'page';
   const setViewMode = navigation?.setViewMode;
+  const graphEnabled = state?.settings?.graphCardsEnabled !== false;
+  useEffect(() => {
+    if (!graphEnabled && viewMode === 'graph') setViewMode?.('page');
+  }, [graphEnabled, setViewMode, viewMode]);
 
   const isMarkdownFile = Boolean(state?.currentFile && /\.mdx?$/i.test(state.currentFile));
   const activeSession = state?.currentFile
@@ -22,13 +26,13 @@ export function useMindMapNavigation() {
 
   const selectMindMapMode = useCallback((nextMode: MindMapViewMode) => {
     if (nextMode === 'graph') {
-      if (!isMarkdownFile || !state?.currentFile) return;
+      if (!graphEnabled || !isMarkdownFile || !state?.currentFile) return;
       if (state.splitView?.enabled) closeSplitView?.();
       setViewMode?.('graph');
       return;
     }
     setViewMode?.('page');
-  }, [closeSplitView, isMarkdownFile, setViewMode, state?.currentFile, state?.splitView?.enabled]);
+  }, [closeSplitView, graphEnabled, isMarkdownFile, setViewMode, state?.currentFile, state?.splitView?.enabled]);
 
   const selectDocumentEditMode = useCallback((filePath: string, nextEditMode: MarkdownEditMode) => {
     if (viewMode === 'graph') {
@@ -38,12 +42,12 @@ export function useMindMapNavigation() {
   }, [setDocumentEditMode, setViewMode, viewMode]);
 
   const effectiveDocumentMode: 'rendered' | 'inline-edit' | 'plain' | 'graph' =
-    viewMode === 'graph' && isMarkdownFile
+    graphEnabled && viewMode === 'graph' && isMarkdownFile
       ? 'graph'
       : activeSession?.mode ?? 'rendered';
 
   return {
-    viewMode: (isMarkdownFile ? viewMode : 'page') as MindMapViewMode,
+    viewMode: (graphEnabled && isMarkdownFile ? viewMode : 'page') as MindMapViewMode,
     isMarkdownFile,
     activeSession,
     effectiveDocumentMode,

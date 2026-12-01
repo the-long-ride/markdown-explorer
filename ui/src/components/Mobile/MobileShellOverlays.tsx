@@ -82,6 +82,7 @@ export function MobileShellOverlays({
         activeDrawer={shell.activeDrawer}
         documentViewMode={shell.effectiveDocumentMode}
         canGraph={shell.canGraph}
+        graphCardsEnabled={shell.graphCardsEnabled}
         canEdit={shell.canEdit}
         canToc={shell.canToc}
         language={language}

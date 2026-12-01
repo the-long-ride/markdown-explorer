@@ -29,6 +29,7 @@
 [data-theme-style="bento"] {
   --topbar-h: 48px;
   --app-header-offset: 10px;
+  --mobile-panel-gap: 12px;
   --topbar-gap: 8px;
   --topbar-pad-x: 14px;
   --control-h: 28px;

@@ -51,6 +51,7 @@ export function SplitDocumentView({
         aria-label={primaryLabel}
         data-pane-id="primary"
         onPointerDown={() => onActivatePane('primary')}
+        onFocusCapture={() => { if (activePane !== 'primary') onActivatePane('primary'); }}
       >
         {primary}
       </section>
@@ -61,6 +62,7 @@ export function SplitDocumentView({
         aria-label={secondaryLabel}
         data-pane-id="secondary"
         onPointerDown={() => onActivatePane('secondary')}
+        onFocusCapture={() => { if (activePane !== 'secondary') onActivatePane('secondary'); }}
       >
         {onCloseSecondary && (
           <button

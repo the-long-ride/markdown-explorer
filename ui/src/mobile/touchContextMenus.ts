@@ -1,7 +1,8 @@
-import type { PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { suppressTouchReleaseClick } from './touchReleaseClickGuard';
 import { getTranslations } from '../contexts/translations';
 import { getMobileTranslations } from './mobileTranslations';
+import { resolveRenderedLink } from '../dom/linkContextMenu';
 import {
   requestOpenTouchActionSheet,
   TOUCH_HOLD_ARMED_MS,
@@ -21,6 +22,7 @@ export interface TouchRowHoldResult {
   onPointerMove: (event: ReactPointerEvent<HTMLElement>) => void;
   onPointerUp: (event: ReactPointerEvent<HTMLElement>) => void;
   onPointerCancel: () => void;
+  onContextMenu: (event: ReactMouseEvent<HTMLElement>) => boolean;
 }
 
 interface ActiveHold {
@@ -109,6 +111,7 @@ export function buildTreeRowTouchSheet({
 export function createTouchRowHoldHandlers(onOpen: (target: HTMLElement) => void): TouchRowHoldResult {
   let activeHold: ActiveHold | null = null;
   let suppressUntil = 0;
+  let lastTouchAt = -Infinity;
 
   const cancel = () => {
     clearHoldVisuals(activeHold);
@@ -118,6 +121,7 @@ export function createTouchRowHoldHandlers(onOpen: (target: HTMLElement) => void
   return {
     onPointerDown: (event) => {
       if (event.pointerType !== 'touch' || !isTouchWebActive()) return;
+      lastTouchAt = Date.now();
       const target = event.currentTarget;
       cancel();
       const hold: ActiveHold = {
@@ -153,6 +157,7 @@ export function createTouchRowHoldHandlers(onOpen: (target: HTMLElement) => void
       const wasArmed = hold.armed;
       cancel();
       if (!wasArmed) return;
+      lastTouchAt = -Infinity;
       suppressUntil = Date.now() + 500;
       const swallowClick = (clickEvent: MouseEvent) => {
         if (Date.now() <= suppressUntil) {
@@ -165,7 +170,29 @@ export function createTouchRowHoldHandlers(onOpen: (target: HTMLElement) => void
       onOpen(hold.target);
     },
     onPointerCancel: cancel,
+    onContextMenu: (event) => {
+      if (!isTouchWebActive() || Date.now() - lastTouchAt > 1500) return false;
+      // Native long-press contextmenu can cancel the pointer before pointerup.
+      // Route it to the same action sheet, not the desktop menu underneath it.
+      event.preventDefault();
+      event.stopPropagation();
+      const hold = activeHold;
+      cancel();
+      lastTouchAt = -Infinity;
+      suppressTouchReleaseClick(hold?.startX ?? event.clientX, hold?.startY ?? event.clientY);
+      onOpen(event.currentTarget);
+      return true;
+    },
   };
+}
+
+/** Preserve an in-flight hold when focus, selection or shell state re-renders a row. */
+export function useTouchRowHoldHandlers(onOpen: (target: HTMLElement) => void): TouchRowHoldResult {
+  const callbackRef = useRef(onOpen);
+  callbackRef.current = onOpen;
+  const handlers = useMemo(() => createTouchRowHoldHandlers((target) => callbackRef.current(target)), []);
+  useEffect(() => () => handlers.onPointerCancel(), [handlers]);
+  return handlers;
 }
 
 export interface DocumentTouchActionSheetArgs {
@@ -176,6 +203,7 @@ export interface DocumentTouchActionSheetArgs {
   onInspectMedia?: (target: HTMLElement) => void;
   onCopyText?: (text: string) => void;
   onBookmarkElement?: (target: HTMLElement) => void;
+  onLinkContextMenu?: (anchor: HTMLAnchorElement) => boolean;
 }
 
 function buildDocumentTargetSheet(
@@ -188,7 +216,8 @@ function buildDocumentTargetSheet(
 
   const anchor = rawTarget.closest<HTMLAnchorElement>('a[href], a[data-mdn-target]');
   if (anchor && body.contains(anchor)) {
-    const href = anchor.getAttribute('href') || anchor.getAttribute('data-mdn-target') || '';
+    const link = resolveRenderedLink(anchor, args.filePath || '');
+    const href = link.raw;
     const title = (anchor.textContent || href || mobileT.actionSheet.linkCategory).trim().slice(0, 64);
     return {
       title,
@@ -196,7 +225,7 @@ function buildDocumentTargetSheet(
       helpId: 'doc-link',
       items: [
         { id: 'open-link', label: t.previewActions.openInBrowser, onSelect: () => anchor.click() },
-        ...(href && onCopyText ? [{ id: 'copy-link', label: t.previewActions.copyLink, onSelect: () => onCopyText(anchor.href || href) }] : []),
+        ...(link.copyable && onCopyText ? [{ id: 'copy-link', label: t.previewActions.copyLink, onSelect: () => onCopyText(link.resolved || href) }] : []),
       ],
     };
   }
@@ -229,7 +258,7 @@ function buildDocumentTargetSheet(
           label: mobileT.actionSheet.copyTable,
           onSelect: () => {
             const rows = Array.from(table.querySelectorAll('tr'))
-              .map((tr) => Array.from(tr.querySelectorAll('th,td')).map((cell) => (cell.textContent || '').trim()).join('\t'))
+              .map((tr) => Array.from(tr.querySelectorAll('th,td')).map((cell) => ((cell.querySelector('.mdn-th-text') ?? cell).textContent || '').trim()).join('\t'))
               .join('\n');
             onCopyText(rows || (table.textContent || '').trim());
           },
@@ -248,7 +277,14 @@ function buildDocumentTargetSheet(
         ...(onCopyText ? [{
           id: 'copy-code',
           label: t.previewActions.copyCode,
-          onSelect: () => onCopyText((codeOrMath.textContent || '').trim()),
+          onSelect: () => {
+            let text = (codeOrMath.querySelector('code, annotation[encoding="application/x-tex"]') ?? codeOrMath).textContent || '';
+            const source = codeOrMath.closest<HTMLElement>('[data-math]')?.dataset.math;
+            if (source) {
+              try { text = decodeURIComponent(source); } catch { /* keep the readable fallback */ }
+            }
+            onCopyText(text.trim());
+          },
         }] : []),
       ],
     };
@@ -290,7 +326,11 @@ function buildDocumentTargetSheet(
 
 export function attachDocumentTouchActionSheets(args: DocumentTouchActionSheetArgs): () => void {
   const { body, enabled } = args;
+  // Suppress Safari's callout only on roots with an app link-menu replacement.
+  // Graph readers and other standalone Markdown keep their native link actions.
+  if (args.onLinkContextMenu) body.setAttribute('data-touch-link-menu', 'true');
   let activeHold: ActiveHold | null = null;
+  let lastTouchAt = -Infinity;
   const isEnabled = () => (enabled ?? isTouchWebActive());
 
   const cancel = () => {
@@ -303,6 +343,7 @@ export function attachDocumentTouchActionSheets(args: DocumentTouchActionSheetAr
     if (!(event.target instanceof Element)) return;
     const sheet = buildDocumentTargetSheet(event.target, args);
     if (!sheet || sheet.items.length === 0) return;
+    lastTouchAt = Date.now();
     const target = (event.target.closest('a, img, .mdn-mermaid, .mdn-chart-container, .mdn-table, table, pre, .katex-display, h1, h2, h3, h4, h5, h6') ?? event.target) as HTMLElement;
     cancel();
     const hold: ActiveHold = {
@@ -340,15 +381,31 @@ export function attachDocumentTouchActionSheets(args: DocumentTouchActionSheetAr
     const wasArmed = hold.armed;
     cancel();
     if (!wasArmed) return;
+    lastTouchAt = -Infinity;
     const sheet = buildDocumentTargetSheet(hold.target, args);
     if (!sheet || sheet.items.length === 0) return;
-    const swallowClick = (clickEvent: MouseEvent) => {
-      clickEvent.preventDefault();
-      clickEvent.stopPropagation();
-    };
-    body.addEventListener('click', swallowClick, { capture: true, once: true });
-    window.setTimeout(() => body.removeEventListener('click', swallowClick, true), 500);
+    // Unlike a body-level click guard, this clears on the next pointerdown so
+    // the fallback sheet's Open action can immediately call anchor.click().
     suppressTouchReleaseClick(event.clientX, event.clientY);
+    const anchor = hold.target.closest<HTMLAnchorElement>('a[href], a[data-mdn-target]');
+    // Use the full app link menu (including Open as scope), not a reduced
+    // open/copy sheet that silently hides document actions on phones.
+    if (!anchor || !args.onLinkContextMenu?.(anchor)) requestOpenTouchActionSheet(sheet);
+  };
+
+  const onContextMenu = (event: MouseEvent) => {
+    if (!isEnabled() || Date.now() - lastTouchAt > 1500) return;
+    cancel();
+    lastTouchAt = -Infinity;
+    suppressTouchReleaseClick(event.clientX, event.clientY);
+    // Existing document handlers run first, preserving full link/media menus.
+    // Native long-press may cancel the pointer, so provide the remaining sheets
+    // here rather than waiting for a pointerup that may never arrive.
+    if (event.defaultPrevented || !(event.target instanceof Element)) return;
+    const sheet = buildDocumentTargetSheet(event.target, args);
+    if (!sheet || sheet.items.length === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
     requestOpenTouchActionSheet(sheet);
   };
 
@@ -356,12 +413,15 @@ export function attachDocumentTouchActionSheets(args: DocumentTouchActionSheetAr
   body.addEventListener('pointermove', onPointerMove, { passive: true });
   body.addEventListener('pointerup', onPointerUp);
   body.addEventListener('pointercancel', cancel);
+  body.addEventListener('contextmenu', onContextMenu);
 
   return () => {
     cancel();
+    if (args.onLinkContextMenu) body.removeAttribute('data-touch-link-menu');
     body.removeEventListener('pointerdown', onPointerDown);
     body.removeEventListener('pointermove', onPointerMove);
     body.removeEventListener('pointerup', onPointerUp);
     body.removeEventListener('pointercancel', cancel);
+    body.removeEventListener('contextmenu', onContextMenu);
   };
 }

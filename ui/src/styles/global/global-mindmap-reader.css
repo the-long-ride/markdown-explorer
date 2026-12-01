@@ -24,6 +24,7 @@
 
 .mindmap-reader--spotlight {
   width: min(740px, 100%);
+  height: min(86%, 880px);
   max-height: min(86vh, 880px);
   border-radius: var(--r-lg);
 }
@@ -71,6 +72,7 @@
 }
 
 .mindmap-reader__header {
+  flex-shrink: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -143,6 +145,7 @@
 }
 
 .mindmap-reader__title-bar {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 8px;

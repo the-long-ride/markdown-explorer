@@ -4,6 +4,75 @@
    ============================================================ */
 
 /* ── Touch Hold Charging & Armed Visual Ring ─────────────────── */
+:is(.app--mobile-web, .app--tablet-web) :is([data-touch-menu-row="true"], [data-touch-link-menu="true"] a[href], [data-touch-link-menu="true"] a[data-mdn-target]) {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Common actions sit closest to the thumb; secondary links are compact. */
+.mobile-more-sheet__group--links .mobile-more-sheet__grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.mobile-more-sheet__group--links .mobile-more-sheet__action {
+  justify-content: center;
+  font-size: 11px;
+}
+.mobile-more-sheet__quick-actions {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px 12px;
+  border-top: var(--stroke-w) solid var(--bd);
+}
+.mobile-more-sheet__grid--navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Short landscape screens scroll the entire sheet, rather than letting the
+   pinned quick actions consume the links/settings area's available height. */
+@media (max-height: 500px) {
+  .mobile-more-sheet { overflow-y: auto; }
+  .mobile-more-sheet__body { flex: none; overflow: visible; }
+  .mobile-more-sheet__header { flex-shrink: 0; }
+}
+.mobile-more-sheet__body { min-height: 0; }
+
+@media (max-width: 760px) {
+  .markdown-formatting-toolbar {
+    position: relative;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    touch-action: pan-x;
+    scrollbar-width: thin;
+  }
+  .markdown-formatting-toolbar__group { flex: 0 0 auto; }
+}
+
+.app--mobile-web .desktop-tabbar__tabs-wrap { display: flex; }
+.app--mobile-web .desktop-tabbar__new { display: inline-flex; flex: none; }
+.app--mobile-web .desktop-tab { min-width: 72px; max-width: 140px; flex: 0 0 auto; }
+.app--mobile-web .desktop-tabbar__tabs { touch-action: pan-x; }
+.app--mobile-web .desktop-tabbar__brand { min-width: 0; padding: 0; }
+.app--mobile-web .desktop-tabbar > .topbar__markdown-editing { flex: none; }
+.app--mobile-web.app--has-thumb-dock .scroll-to-top-btn {
+  bottom: calc(var(--mobile-dock-h, 54px) + env(safe-area-inset-bottom, 0px) + 16px);
+}
+
+:is(.app--mobile-web, .app--tablet-web) .workspace-insights:not(.is-collapsed) {
+  position: fixed;
+  top: var(--mobile-panel-top);
+  bottom: calc(var(--mobile-dock-h, 54px) + env(safe-area-inset-bottom, 0px));
+  right: 0;
+  height: auto;
+  width: min(94vw, var(--insights-width, 420px));
+  min-width: 0;
+  max-width: 94vw;
+  z-index: var(--z-sidebar);
+}
+.app--tablet-web .workspace-insights:not(.is-collapsed) { bottom: 0; }
+
 .is-hold-charging {
   outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
   outline-offset: 2px;

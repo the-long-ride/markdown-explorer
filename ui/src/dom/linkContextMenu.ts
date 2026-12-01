@@ -51,9 +51,9 @@ export function resolveRenderedLink(
     };
   }
 
-  if (/^https?:/i.test(raw)) {
+  if (/^https?:/i.test(raw) || (raw.startsWith('//') && /^https?:/i.test(pageUrl))) {
     try {
-      const resolved = new URL(raw).href;
+      const resolved = new URL(raw, raw.startsWith('//') ? pageUrl : undefined).href;
       return { raw, resolved, kind: 'web', openable: true, copyable: true };
     } catch {
       return { raw, resolved: raw, kind: 'unsupported', openable: false, copyable: true };
