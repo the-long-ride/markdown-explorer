@@ -1,6 +1,10 @@
 .mindmap-mode-switch {
+  flex-shrink: 0;
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
+  box-sizing: border-box;
+  height: var(--shell-action-size, 28px);
   gap: 2px;
   padding: 2px;
   border-radius: var(--r-md);
@@ -11,9 +15,10 @@
 .mindmap-mode-switch__btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 24px;
-  padding: 0 9px;
+  justify-content: center;
+  width: 28px;
+  height: 100%;
+  padding: 0;
   border: none;
   border-radius: var(--r-sm);
   background: transparent;
@@ -31,9 +36,7 @@
 }
 
 .mindmap-mode-switch__btn.is-active {
-  background: var(--accent-dim);
   color: var(--accent-text);
-  font-weight: 600;
 }
 
 .mindmap-view {

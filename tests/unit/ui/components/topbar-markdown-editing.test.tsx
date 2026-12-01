@@ -108,8 +108,9 @@ describe('Topbar Markdown editing controls', () => {
   it('places editing controls before the document actions', () => {
     setup();
     const actions = document.querySelector('.topbar__actions');
-    expect(actions?.firstElementChild).toHaveClass('topbar__markdown-editing');
-    expect(actions?.children[1]).toHaveAttribute('data-testid', 'document-header-actions');
+    expect(actions?.firstElementChild).toHaveClass('mindmap-mode-switch');
+    expect(actions?.children[1]).toHaveClass('topbar__markdown-editing');
+    expect(actions?.children[2]).toHaveAttribute('data-testid', 'document-header-actions');
   });
 
   it('switches an editable Markdown document between rendered, inline edit, and plain modes', () => {

@@ -109,6 +109,10 @@ export function useDocumentInteractions({
       onInspectMedia: onImageClick,
       onCopyText: (text) => { void bridge?.copyToClipboard?.(text); },
       onBookmarkElement,
+      onLinkContextMenu: (anchor) => {
+        const rect = anchor.getBoundingClientRect();
+        return !anchor.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: rect.left, clientY: rect.bottom }));
+      },
     });
 
     if (scrollMemory) {

@@ -47,6 +47,9 @@ export function SettingsFeaturesSection({ state, t, isDesktop, updateSettings }:
       id: 'navigation',
       title: featureT.groupNavigation,
       rows: [
+        <FeatureSettingRow key="graph-cards-enabled" id="graph-cards-enabled" title={featureT.graphCardsEnabled} description={featureT.graphCardsEnabledDesc}>
+          {(ids) => <FeatureSwitch ids={ids} checked={state.settings.graphCardsEnabled !== false} onChange={(event) => updateSettings({ graphCardsEnabled: event.target.checked })} />}
+        </FeatureSettingRow>,
         <FeatureSettingRow key="sidebar-labels" id="sidebar-labels" title={t.sidebarLabels} description={t.sidebarLabelsDesc}>
           {(ids) => (
             <FeatureSwitch

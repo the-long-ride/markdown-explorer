@@ -10,6 +10,7 @@ export interface MobileThumbDockProps {
   activeDrawer: MobileDrawerTarget | null;
   documentViewMode: MobileDocumentViewMode;
   canGraph: boolean;
+  graphCardsEnabled?: boolean;
   canEdit: boolean;
   canToc: boolean;
   language?: string;
@@ -56,6 +57,7 @@ export function MobileThumbDock({
   activeDrawer,
   documentViewMode,
   canGraph,
+  graphCardsEnabled = true,
   canEdit,
   canToc,
   language = 'en',
@@ -114,7 +116,7 @@ export function MobileThumbDock({
       {activeDrawer === 'mode' ? (
         <div className="mobile-mode-popover" role="menu" aria-label={copy.modes.title}>
           <div className="mobile-mode-popover__title">{copy.modes.title}</div>
-          {modeOptions.map((option) => (
+          {modeOptions.filter((option) => option.id !== 'graph' || graphCardsEnabled).map((option) => (
             <button
               key={option.id}
               type="button"

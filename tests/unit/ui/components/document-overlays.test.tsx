@@ -16,21 +16,24 @@ vi.mock('../../../../ui/src/components/Modal/ScopeViewModal', () => ({
 vi.mock('../../../../ui/src/components/Bookmarks/BookmarkSelectionMenu', () => ({ BookmarkSelectionMenu: () => null }));
 vi.mock('../../../../ui/src/dom/copyImage', () => ({ copyElementImageToClipboard: vi.fn(), saveElementImageAsPng: vi.fn() }));
 
-function Harness({ bridge, onReady, fileList = [], renderVersion = 1, disableScope, language = 'en' }: {
+function Harness({ bridge, onReady, fileList = [], renderVersion = 1, disableScope, language = 'en', navigate, appRuntime = 'desktop' }: {
   bridge: any;
   onReady: (open: (menu: LinkContextMenuState) => void) => void;
   fileList?: AppState['fileList'];
   renderVersion?: number;
   disableScope?: boolean;
   language?: string;
+  navigate?: (path: string) => void;
+  appRuntime?: AppState['appRuntime'];
 }) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const overlays = useDocumentOverlays({
-    state: { ...initialState, fileList, settings: { ...initialState.settings, language } },
+    state: { ...initialState, appRuntime, fileList, settings: { ...initialState.settings, language } },
     bridge,
     bodyRef,
     onImageClick: vi.fn(),
     disableScope,
+    navigate,
     document: {
       filePath: '/docs/b.md', relativePath: 'b.md', contentHtml: '<p>b</p>', renderVersion,
       markdownSource: 'b', sourceDocumentText: null, isFullHtmlPreview: false,
@@ -41,6 +44,29 @@ function Harness({ bridge, onReady, fileList = [], renderVersion = 1, disableSco
 }
 
 describe('useDocumentOverlays', () => {
+  it('uses a workspace-rooted path for nested web link-menu navigation', () => {
+    const target: MdFile = { fsPath: 'nested/guide.md', relativePath: 'nested/guide.md', parts: ['nested', 'guide.md'], fileName: 'guide.md', title: 'Guide' };
+    const navigate = vi.fn();
+    let open!: (menu: LinkContextMenuState) => void;
+    render(<Harness bridge={{ postMessage: vi.fn() }} appRuntime="web" fileList={[target]} navigate={navigate} onReady={(fn) => { open = fn; }} />);
+    act(() => open({ x: 10, y: 10, link: { kind: 'relative', raw: 'nested/guide.md', resolved: target.fsPath, openable: true, copyable: true } }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Open file', exact: true }));
+    expect(navigate).toHaveBeenCalledWith('/nested/guide.md');
+  });
+
+  it('opens indexed workspace links in the app instead of an external URL', () => {
+    const target: MdFile = { fsPath: '/docs/guide.md', relativePath: 'guide.md', parts: ['guide.md'], fileName: 'guide.md', title: 'Guide' };
+    const bridge = { postMessage: vi.fn() };
+    const navigate = vi.fn();
+    let open!: (menu: LinkContextMenuState) => void;
+    render(<Harness bridge={bridge} fileList={[target]} navigate={navigate} onReady={(fn) => { open = fn; }} />);
+    act(() => open({ x: 10, y: 10, link: { kind: 'relative', raw: 'guide.md', resolved: target.fsPath, openable: true, copyable: true } }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Open file', exact: true }));
+    expect(navigate).toHaveBeenCalledWith(target.fsPath);
+    expect(bridge.postMessage).not.toHaveBeenCalled();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
   it('opens an indexed linked document as a scope, clears it after render changes, and hides the action when disabled', () => {
     const target: MdFile = {
       fsPath: '/docs/guide.md', relativePath: 'guide.md', parts: ['guide.md'],

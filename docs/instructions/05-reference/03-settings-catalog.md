@@ -39,6 +39,7 @@ keywords:
 
 | Setting | Type | Default | Effect |
 |---|---|---|---|
+| `graphCardsEnabled` | `boolean` | `true` | Show Graph Cards controls; disabling returns active graphs to Page View |
 | `showTitle` | `boolean` | `false` | Display document title in content shell |
 | `defaultHtmlPreview` | `boolean` | `true` | Default `.html` to sandbox preview |
 | `defaultHtmlCodeBlockPreview` | `boolean` | `true` | Default HTML fences to preview |

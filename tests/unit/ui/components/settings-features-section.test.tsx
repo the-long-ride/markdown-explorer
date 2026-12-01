@@ -67,6 +67,13 @@ function renderSection({ isDesktop = true, state = makeState() } = {}) {
 const groupTitles = FEATURE_SETTINGS_TRANSLATIONS.en;
 
 describe('SettingsFeaturesSection', () => {
+  it('enables Graph Cards by default and sends only the selected feature change', () => {
+    const { updateSettings } = renderSection();
+    const graph = screen.getByRole('checkbox', { name: 'Graph Cards' });
+    expect(graph).toBeChecked();
+    fireEvent.click(graph);
+    expect(updateSettings).toHaveBeenCalledWith({ graphCardsEnabled: false });
+  });
   afterEach(() => {
     delete (window as any).__webBus;
   });

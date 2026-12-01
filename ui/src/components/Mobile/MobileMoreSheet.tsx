@@ -1,7 +1,7 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import { DEFAULT_FALLBACK_STARS, useGitHubStars } from '../../hooks/useGitHubStars';
 import { getMobileTranslations } from '../../mobile/mobileTranslations';
-import { createTouchRowHoldHandlers } from '../../mobile/touchContextMenus';
+import { useTouchRowHoldHandlers } from '../../mobile/touchContextMenus';
 import { requestOpenTouchActionSheet } from '../../mobile/useTouchHoldHelp';
 import { resolveWebsitePageUrl } from '../Topbar/WebDemoNavActions';
 import {
@@ -147,6 +147,30 @@ export function MobileMoreSheet({
         </header>
 
         <div className="mobile-more-sheet__body">
+          <div className="mobile-more-sheet__group mobile-more-sheet__group--links">
+            <div className="mobile-more-sheet__group-title">{copy.links}</div>
+            <div className="mobile-more-sheet__grid">
+              <button type="button" className="mobile-more-sheet__action" data-help-id="doc-link" data-help-title={isTestMode ? copy.webAppMode : copy.modeTest} onClick={() => navigateUrl(isTestMode ? '?mode=web' : '?mode=test')}>
+                <span>{isTestMode ? copy.webAppMode : copy.modeTest}</span>
+              </button>
+              <button type="button" className="mobile-more-sheet__action" data-help-id="doc-link" data-help-title={copy.download} onClick={() => navigateUrl(resolveWebsitePageUrl('landing.html#download'))}>
+                <span>{copy.download}</span>
+              </button>
+              <button type="button" className="mobile-more-sheet__action" data-help-id="doc-link" data-help-title={copy.features} onClick={() => navigateUrl(resolveWebsitePageUrl('features/'))}>
+                <span>{copy.features}</span>
+              </button>
+              <button type="button" className="mobile-more-sheet__action" data-help-id="doc-link" data-help-title={copy.github} onClick={openGitHub}>
+                <StarIcon size={13} /><span>{copy.github} ({starsCount})</span>
+              </button>
+              <button type="button" className="mobile-more-sheet__action" data-help-id="doc-link" data-help-title={copy.privacy} onClick={() => navigateUrl(resolveWebsitePageUrl('privacy.html'))}>
+                <span>{copy.privacy}</span>
+              </button>
+              <button type="button" className="mobile-more-sheet__action" data-help-id="doc-link" data-help-title={copy.terms} onClick={() => navigateUrl(resolveWebsitePageUrl('terms.html'))}>
+                <span>{copy.terms}</span>
+              </button>
+            </div>
+          </div>
+
           <div className="mobile-more-sheet__group">
             <div className="mobile-more-sheet__group-header">
               <span className="mobile-more-sheet__group-title">
@@ -180,40 +204,6 @@ export function MobileMoreSheet({
           </div>
 
           <div className="mobile-more-sheet__group">
-            <div className="mobile-more-sheet__group-title">{copy.navigation}</div>
-            <div className="mobile-more-sheet__grid">
-              <button type="button" className="mobile-more-sheet__action" data-help-id="nav-back" disabled={!canGoBack} onClick={() => runAndClose(onBack)}>
-                <ChevronLeftIcon size={14} /><span>{copy.back}</span>
-              </button>
-              <button type="button" className="mobile-more-sheet__action" data-help-id="nav-forward" disabled={!canGoForward} onClick={() => runAndClose(onForward)}>
-                <ChevronRightIcon size={14} /><span>{copy.forward}</span>
-              </button>
-              <button type="button" className="mobile-more-sheet__action" data-help-id="nav-refresh" onClick={() => runAndClose(onRefresh)}>
-                <RefreshIcon size={14} /><span>{copy.refresh}</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="mobile-more-sheet__group">
-            <div className="mobile-more-sheet__group-title">{copy.document}</div>
-            <div className="mobile-more-sheet__grid">
-              <button type="button" className="mobile-more-sheet__action" data-help-id="doc-heading" data-help-title={copy.collapseAll} onClick={() => runAndClose(onCollapseAll)}>
-                <CollapseIcon size={14} /><span>{copy.collapseAll}</span>
-              </button>
-              <button type="button" className="mobile-more-sheet__action" data-help-id="doc-heading" data-help-title={copy.expandAll} onClick={() => runAndClose(onExpandAll)}>
-                <ExpandIcon size={14} /><span>{copy.expandAll}</span>
-              </button>
-              <button type="button" className="mobile-more-sheet__action" data-help-id="action-copy" onClick={() => runAndClose(onCopyFile)}>
-                <CopyIcon size={14} /><span>{copy.copyFile}</span>
-              </button>
-              <button type="button" className="mobile-more-sheet__action" data-help-id="action-focus" onClick={() => runAndClose(onToggleFocus)}>
-                {focusMode ? <ExitFocusIcon size={14} /> : <MaximizeIcon size={14} />}
-                <span>{focusMode ? copy.exitFocusMode : copy.focusMode}</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="mobile-more-sheet__group">
             <div className="mobile-more-sheet__group-title">{copy.panels}</div>
             <div className="mobile-more-sheet__grid">
               {showInsights ? (
@@ -237,26 +227,38 @@ export function MobileMoreSheet({
             </div>
           </div>
 
+        </div>
+        <div className="mobile-more-sheet__quick-actions">
           <div className="mobile-more-sheet__group">
-            <div className="mobile-more-sheet__group-title">{copy.links}</div>
+            <div className="mobile-more-sheet__group-title">{copy.document}</div>
             <div className="mobile-more-sheet__grid">
-              <button type="button" className="mobile-more-sheet__action" data-help-id="doc-link" data-help-title={isTestMode ? copy.webAppMode : copy.modeTest} onClick={() => navigateUrl(isTestMode ? '?mode=web' : '?mode=test')}>
-                <span>{isTestMode ? copy.webAppMode : copy.modeTest}</span>
+              <button type="button" className="mobile-more-sheet__action" data-help-id="doc-heading" data-help-title={copy.collapseAll} onClick={() => runAndClose(onCollapseAll)}>
+                <CollapseIcon size={14} /><span>{copy.collapseAll}</span>
               </button>
-              <button type="button" className="mobile-more-sheet__action" data-help-id="doc-link" data-help-title={copy.download} onClick={() => navigateUrl(resolveWebsitePageUrl('landing.html#download'))}>
-                <span>{copy.download}</span>
+              <button type="button" className="mobile-more-sheet__action" data-help-id="doc-heading" data-help-title={copy.expandAll} onClick={() => runAndClose(onExpandAll)}>
+                <ExpandIcon size={14} /><span>{copy.expandAll}</span>
               </button>
-              <button type="button" className="mobile-more-sheet__action" data-help-id="doc-link" data-help-title={copy.features} onClick={() => navigateUrl(resolveWebsitePageUrl('features/'))}>
-                <span>{copy.features}</span>
+              <button type="button" className="mobile-more-sheet__action" data-help-id="action-copy" onClick={() => runAndClose(onCopyFile)}>
+                <CopyIcon size={14} /><span>{copy.copyFile}</span>
               </button>
-              <button type="button" className="mobile-more-sheet__action" data-help-id="doc-link" data-help-title={copy.github} onClick={openGitHub}>
-                <StarIcon size={13} /><span>{copy.github} ({starsCount})</span>
+              <button type="button" className="mobile-more-sheet__action" data-help-id="action-focus" onClick={() => runAndClose(onToggleFocus)}>
+                {focusMode ? <ExitFocusIcon size={14} /> : <MaximizeIcon size={14} />}
+                <span>{focusMode ? copy.exitFocusMode : copy.focusMode}</span>
               </button>
-              <button type="button" className="mobile-more-sheet__action" data-help-id="doc-link" data-help-title={copy.privacy} onClick={() => navigateUrl(resolveWebsitePageUrl('privacy.html'))}>
-                <span>{copy.privacy}</span>
+            </div>
+          </div>
+
+          <div className="mobile-more-sheet__group">
+            <div className="mobile-more-sheet__group-title">{copy.navigation}</div>
+            <div className="mobile-more-sheet__grid mobile-more-sheet__grid--navigation">
+              <button type="button" className="mobile-more-sheet__action" data-help-id="nav-back" disabled={!canGoBack} onClick={() => runAndClose(onBack)}>
+                <ChevronLeftIcon size={14} /><span>{copy.back}</span>
               </button>
-              <button type="button" className="mobile-more-sheet__action" data-help-id="doc-link" data-help-title={copy.terms} onClick={() => navigateUrl(resolveWebsitePageUrl('terms.html'))}>
-                <span>{copy.terms}</span>
+              <button type="button" className="mobile-more-sheet__action" data-help-id="nav-forward" disabled={!canGoForward} onClick={() => runAndClose(onForward)}>
+                <ChevronRightIcon size={14} /><span>{copy.forward}</span>
+              </button>
+              <button type="button" className="mobile-more-sheet__action" data-help-id="nav-refresh" onClick={() => runAndClose(onRefresh)}>
+                <RefreshIcon size={14} /><span>{copy.refresh}</span>
               </button>
             </div>
           </div>
@@ -275,7 +277,7 @@ interface MobileMoreTabButtonProps {
 }
 
 function MobileMoreTabButton({ tab, closeLabel = 'Close tab', switchLabel, onSelect, onCloseTab }: MobileMoreTabButtonProps) {
-  const touchHold = useMemo(() => createTouchRowHoldHandlers(() => {
+  const touchHold = useTouchRowHoldHandlers(() => {
     requestOpenTouchActionSheet({
       title: tab.label,
       helpId: 'row-tab',
@@ -284,7 +286,7 @@ function MobileMoreTabButton({ tab, closeLabel = 'Close tab', switchLabel, onSel
         ...(onCloseTab ? [{ id: 'close-tab', label: closeLabel, tone: 'danger' as const, onSelect: onCloseTab }] : []),
       ],
     });
-  }), [closeLabel, onCloseTab, onSelect, switchLabel, tab.label]);
+  });
 
   return (
     <button
@@ -296,6 +298,7 @@ function MobileMoreTabButton({ tab, closeLabel = 'Close tab', switchLabel, onSel
       onPointerMove={touchHold.onPointerMove}
       onPointerUp={touchHold.onPointerUp}
       onPointerCancel={touchHold.onPointerCancel}
+      onContextMenu={touchHold.onContextMenu}
     >
       <span className="mobile-more-sheet__tab-label">{tab.label}</span>
     </button>

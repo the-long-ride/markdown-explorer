@@ -20,10 +20,13 @@ import {
   buildTabTouchSheet,
   buildTreeRowTouchSheet,
   createTouchRowHoldHandlers,
+  useTouchRowHoldHandlers,
   isTouchWebActive,
 } from '../../../ui/src/mobile/touchContextMenus';
 import { OPEN_TOUCH_ACTION_SHEET_EVENT, type TouchActionSheetRequest } from '../../../ui/src/mobile/useTouchHoldHelp';
 import { MobileShellOverlays } from '../../../ui/src/components/Mobile/MobileShellOverlays';
+import { HtmlRenderer } from '../../../ui/src/markdown/renderer';
+import { parse } from '../../../ui/src/markdown/parser';
 import { useMindMapNavigation } from '../../../ui/src/hooks/useMindMapNavigation';
 import { useMobileShellIntegration } from '../../../ui/src/hooks/useMobileShellIntegration';
 import { AppStateContext } from '../../../ui/src/contexts/AppStateContext';
@@ -125,9 +128,106 @@ describe('mindmapInsightsBridge', () => {
 });
 
 describe('touchContextMenus (ER-4)', () => {
+  it('preserves a hold across row re-renders and handles native touch contextmenu without duplicate opening', () => {
+    vi.useFakeTimers();
+    const app = document.createElement('div');
+    app.className = 'app--mobile-web';
+    document.body.appendChild(app);
+    const onOpen = vi.fn();
+    const updatedOnOpen = vi.fn();
+    const { result, rerender, unmount } = renderHook(({ open }) => useTouchRowHoldHandlers(open), { initialProps: { open: onOpen } });
+    const pointer = { pointerType: 'touch', pointerId: 1, clientX: 20, clientY: 20, currentTarget: app } as unknown as React.PointerEvent<HTMLElement>;
+    result.current.onPointerDown(pointer);
+    act(() => { vi.advanceTimersByTime(460); });
+    rerender({ open: updatedOnOpen });
+    result.current.onPointerUp(pointer);
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(updatedOnOpen).toHaveBeenCalledOnce();
+
+    result.current.onPointerDown(pointer);
+    act(() => { vi.advanceTimersByTime(460); });
+    const nativeMenu = { currentTarget: app, clientX: 20, clientY: 20, preventDefault: vi.fn(), stopPropagation: vi.fn() } as unknown as React.MouseEvent<HTMLElement>;
+    expect(result.current.onContextMenu(nativeMenu)).toBe(true);
+    expect(nativeMenu.preventDefault).toHaveBeenCalledOnce();
+    result.current.onPointerCancel();
+    result.current.onPointerUp(pointer);
+    expect(updatedOnOpen).toHaveBeenCalledTimes(2);
+
+    result.current.onPointerDown(pointer);
+    unmount();
+    act(() => { vi.advanceTimersByTime(600); });
+    expect(app).not.toHaveClass('is-hold-armed');
+    expect(updatedOnOpen).toHaveBeenCalledTimes(2);
+  });
   afterEach(() => {
     document.body.innerHTML = '';
     vi.useRealTimers();
+  });
+
+  it('copies clean table headers, original rendered math, and document-relative fragment links', () => {
+    vi.useFakeTimers();
+    const body = document.createElement('div');
+    const source = '| Name | Count |\n| --- | --- |\n| Alice | 2 |\n\n$$\n\\frac{1}{2}\n$$\n\n[Jump](#details)\n\n[Protocol relative](//cdn.example.test/guide)';
+    body.innerHTML = new HtmlRenderer().render(parse(source).tokens).html;
+    // KaTeX replaces only the wrapper's contents; its encoded source survives.
+    body.querySelector('.mdn-math-block')!.innerHTML = '<span class="katex-display"><span class="katex-html">12</span></span>';
+    document.body.append(body);
+    const sheets: TouchActionSheetRequest[] = [];
+    const onSheet = (event: Event) => sheets.push((event as CustomEvent<TouchActionSheetRequest>).detail);
+    window.addEventListener(OPEN_TOUCH_ACTION_SHEET_EVENT, onSheet);
+    const onCopyText = vi.fn();
+    const detach = attachDocumentTouchActionSheets({ body, filePath: '/docs/scoped.md', language: 'en', enabled: true, onCopyText });
+    for (const [selector, action, expected] of [
+      ['th', 'copy-table', 'Name\tCount\nAlice\t2'],
+      ['.katex-display', 'copy-code', '\\frac{1}{2}'],
+      ['a', 'copy-link', 'file:///docs/scoped.md#details'],
+      ['a[href^="//"]', 'copy-link', `${window.location.protocol}//cdn.example.test/guide`],
+    ]) {
+      const target = body.querySelector(selector)!;
+      const down = new Event('pointerdown', { bubbles: true });
+      Object.defineProperties(down, { pointerType: { value: 'touch' }, pointerId: { value: 1 }, clientX: { value: 50 }, clientY: { value: 50 } });
+      target.dispatchEvent(down);
+      vi.advanceTimersByTime(500);
+      target.dispatchEvent(Object.assign(new Event('pointerup', { bubbles: true }), { pointerId: 1, clientX: 50, clientY: 50 }));
+      sheets.at(-1)!.items.find((item) => item.id === action)!.onSelect();
+      expect(onCopyText).toHaveBeenLastCalledWith(expected);
+    }
+    detach();
+    window.removeEventListener(OPEN_TOUCH_ACTION_SHEET_EVENT, onSheet);
+  });
+
+  it.each([false, true])('opens native long-press sheets even when pointercancel comes first: %s', (cancelFirst) => {
+    vi.useFakeTimers();
+    const body = document.createElement('div');
+    body.innerHTML = '<h2 id="intro">Intro</h2><pre><code>const x = 1;</code></pre><table><tr><td>Value</td></tr></table><div class="katex-display">x = 1</div><a href="https://example.test">Link</a><img src="diagram.png">';
+    document.body.append(body);
+    const sheets: TouchActionSheetRequest[] = [];
+    const onSheet = (event: Event) => sheets.push((event as CustomEvent<TouchActionSheetRequest>).detail);
+    window.addEventListener(OPEN_TOUCH_ACTION_SHEET_EVENT, onSheet);
+    const handled = vi.fn((event: Event) => {
+      if ((event.target as Element).matches('a, img')) event.preventDefault();
+    });
+    body.addEventListener('contextmenu', handled);
+    const detach = attachDocumentTouchActionSheets({ body, filePath: '/docs/guide.md', language: 'en', enabled: true, onCopyText: vi.fn() });
+    for (const [selector, helpId] of [['h2', 'doc-heading'], ['code', 'doc-code'], ['td', 'doc-table'], ['.katex-display', 'doc-code'], ['a', null], ['img', null]]) {
+      const target = body.querySelector(selector!)!;
+      const down = new Event('pointerdown', { bubbles: true });
+      Object.defineProperties(down, { pointerType: { value: 'touch' }, pointerId: { value: 1 }, clientX: { value: 50 }, clientY: { value: 50 } });
+      target.dispatchEvent(down);
+      vi.advanceTimersByTime(500);
+      if (cancelFirst) target.dispatchEvent(new Event('pointercancel', { bubbles: true }));
+      const count = sheets.length;
+      const context = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 50, clientY: 50 });
+      target.dispatchEvent(context);
+      expect(context.defaultPrevented).toBe(true);
+      target.dispatchEvent(Object.assign(new Event('pointerup', { bubbles: true }), { pointerId: 1 }));
+      expect(sheets).toHaveLength(count + (helpId ? 1 : 0));
+      if (helpId) expect(sheets.at(-1)?.helpId).toBe(helpId);
+      expect(target).not.toHaveClass('is-hold-armed');
+    }
+    expect(handled).toHaveBeenCalledTimes(6);
+    detach();
+    window.removeEventListener(OPEN_TOUCH_ACTION_SHEET_EVENT, onSheet);
   });
 
   it('opens TouchActionSheet on 450ms hold-release for document links, media, tables, code, and headings, and cancels on move > 10px', () => {
@@ -159,7 +259,7 @@ describe('touchContextMenus (ER-4)', () => {
     const onInspectMedia = vi.fn();
     const onCopyText = vi.fn();
     const onBookmarkElement = vi.fn();
-    const detach = attachDocumentTouchActionSheets({
+    let detach = attachDocumentTouchActionSheets({
       body,
       filePath: '/docs/guide.md',
       language: 'en',
@@ -210,6 +310,17 @@ describe('touchContextMenus (ER-4)', () => {
     holdAndRelease(body.querySelector('a')!, 0);
     expect(openedSheets.at(-1)?.helpId).toBe('doc-link');
     openedSheets.at(-1)?.items.find((item) => item.id === 'copy-link')?.onSelect();
+
+    // Production documents expose their complete context menu on link holds,
+    // preserving scope/bookmark actions instead of only Open and Copy.
+    detach();
+    const onLinkContextMenu = vi.fn(() => true);
+    detach = attachDocumentTouchActionSheets({ body, filePath: '/docs/guide.md', language: 'en', onInspectMedia, onCopyText, onBookmarkElement, onLinkContextMenu });
+    expect(body).toHaveAttribute('data-touch-link-menu', 'true');
+    const sheetCount = openedSheets.length;
+    holdAndRelease(body.querySelector('a')!, 0);
+    expect(onLinkContextMenu).toHaveBeenCalledWith(body.querySelector('a'));
+    expect(openedSheets).toHaveLength(sheetCount);
 
     // Image
     holdAndRelease(body.querySelector('img')!, 0);
@@ -277,6 +388,7 @@ describe('touchContextMenus (ER-4)', () => {
     expect(onCopyText).toHaveBeenCalledWith('E = mc^2');
 
     detach();
+    expect(body).not.toHaveAttribute('data-touch-link-menu');
     window.removeEventListener(OPEN_TOUCH_ACTION_SHEET_EVENT, onSheet);
   });
 });
@@ -424,6 +536,14 @@ describe('useMindMapNavigation & useMobileShellIntegration', () => {
 
     act(() => result.current.selectMindMapMode('page'));
     expect(result.current.viewMode).toBe('page');
+
+    act(() => result.current.selectMindMapMode('graph'));
+    appCtx.state.settings = { graphCardsEnabled: false };
+    // A settings change must exit an active graph and refuse future graph navigation.
+    act(() => result.current.selectDocumentEditMode('/docs/spec.md', 'rendered'));
+    expect(result.current.viewMode).toBe('page');
+    act(() => result.current.selectMindMapMode('graph'));
+    expect(result.current.effectiveDocumentMode).not.toBe('graph');
 
     // Non-markdown file ignores graph switch and works without NavigationProvider
     const nonMdCtx = { state: { currentFile: '/docs/data.csv', documentSessions: {} }, navigate: vi.fn() } as any;

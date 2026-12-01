@@ -40,6 +40,24 @@ describe('SplitDivider', () => {
 });
 
 describe('SplitDocumentView', () => {
+  it('activates a pane when keyboard focus enters without a pointer event', () => {
+    const onActivatePane = vi.fn();
+    const { rerender } = render(<SplitDocumentView ratio={0.5} activePane="primary"
+      primary={<button>Primary link</button>} secondary={<button>Secondary link</button>}
+      onActivatePane={onActivatePane} onRatioChange={vi.fn()} />);
+    fireEvent.focus(screen.getByRole('button', { name: 'Primary link' }));
+    expect(onActivatePane).not.toHaveBeenCalled();
+    fireEvent.focus(screen.getByRole('button', { name: 'Secondary link' }));
+    expect(onActivatePane).toHaveBeenLastCalledWith('secondary');
+    rerender(<SplitDocumentView ratio={0.5} activePane="secondary"
+      primary={<button>Primary link</button>} secondary={<button>Secondary link</button>}
+      onActivatePane={onActivatePane} onRatioChange={vi.fn()} />);
+    fireEvent.focus(screen.getByRole('button', { name: 'Secondary link' }));
+    expect(onActivatePane).toHaveBeenCalledTimes(1);
+    fireEvent.focus(screen.getByRole('button', { name: 'Primary link' }));
+    expect(onActivatePane).toHaveBeenLastCalledWith('primary');
+  });
+
   it('renders exactly two selectable document regions and a divider', () => {
     const onActivatePane = vi.fn();
     render(

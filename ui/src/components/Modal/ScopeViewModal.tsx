@@ -10,6 +10,7 @@ import type { MdFile } from '../../types/files';
 import { dispatchActionNotice } from '../../utils/actionNotice';
 import { getEnabledShortcut } from '../../utils/shortcuts';
 import { attachMouseHistoryNavigation } from '../../utils/mouseHistoryNavigation';
+import { attachDocumentTouchActionSheets } from '../../mobile/touchContextMenus';
 import { syncStickyTableHeaders } from '../Content/contentUtils';
 import type { HeadingSectionState } from '../Content/enhancements/headingSectionState';
 import { createHeadingSectionInteractions } from '../Content/headingSectionInteractions';
@@ -141,7 +142,7 @@ export function ScopeViewModal({ initialFile, files, onClose, onMediaClick }: Sc
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       if (contextMenu) { setContextMenu(null); return; }
-      if (document.querySelector('#mediaModal, #mdn-chart-modal, .mdn-align-dropdown')) return;
+      if (document.querySelector('#mediaModal, #mdn-chart-modal, .mdn-align-dropdown, .touch-action-sheet')) return;
       const filterDropdown = document.querySelector<HTMLElement>('.mdn-filter-dropdown');
       if (filterDropdown) { filterDropdown.remove(); event.preventDefault(); return; }
       event.preventDefault();
@@ -315,7 +316,16 @@ export function ScopeViewModal({ initialFile, files, onClose, onMediaClick }: Sc
     };
     body.addEventListener('click', handleClick);
     body.addEventListener('contextmenu', handleContextMenu);
-    return () => { body.removeEventListener('click', handleClick); body.removeEventListener('contextmenu', handleContextMenu); };
+    const detachTouch = attachDocumentTouchActionSheets({
+      body, filePath: current.file.fsPath, language: languageRef.current || 'en',
+      onCopyText: (text) => { void bridgeRef.current.copyToClipboard?.(text); },
+      onInspectMedia: onMediaClick,
+      onLinkContextMenu: (anchor) => {
+        const rect = anchor.getBoundingClientRect();
+        return !anchor.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: rect.left, clientY: rect.bottom }));
+      },
+    });
+    return () => { detachTouch(); body.removeEventListener('click', handleClick); body.removeEventListener('contextmenu', handleContextMenu); };
   }, [current, files, onMediaClick, openNestedScope]);
 
   if (!initialFile) return null;

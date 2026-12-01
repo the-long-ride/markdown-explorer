@@ -1,10 +1,10 @@
-import { useCallback, useMemo, type MutableRefObject } from 'react';
+import { useCallback, type MutableRefObject } from 'react';
 import { getTabLabel } from '../../desktop/desktopTabs';
 import type { DesktopTab } from '../../desktop/types';
 import { CloseIcon, MoreVerticalIcon } from '../shared/icons';
 import { TooltipButton } from '../shared/TooltipButton';
 import { getMobileTranslations } from '../../mobile/mobileTranslations';
-import { buildTabTouchSheet, createTouchRowHoldHandlers } from '../../mobile/touchContextMenus';
+import { buildTabTouchSheet, useTouchRowHoldHandlers } from '../../mobile/touchContextMenus';
 import { requestOpenTouchActionSheet } from '../../mobile/useTouchHoldHelp';
 
 interface DesktopTabItemProps {
@@ -52,7 +52,7 @@ export function DesktopTabItem({
       onClose: () => onClose(tab.id),
     }));
   }, [closeLabel, label, language, onClose, onContextMenu, onSelect, tab.id, tab.workspacePath]);
-  const touchHold = useMemo(() => createTouchRowHoldHandlers(openTouchSheet), [openTouchSheet]);
+  const touchHold = useTouchRowHoldHandlers(openTouchSheet);
 
   const beginDrag = (event: React.PointerEvent<HTMLButtonElement>) => {
     touchHold.onPointerDown(event);
@@ -89,7 +89,7 @@ export function DesktopTabItem({
       }}
       type="button" role="tab" aria-selected={active}
       className={`desktop-tab${active ? ' is-active' : ''}${dragged ? ' is-dragging' : ''}${closePhaseClass}`}
-      onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); onContextMenu({ tabId: tab.id, x: event.clientX, y: event.clientY }); }}
+      onContextMenu={(event) => { if (touchHold.onContextMenu(event)) return; event.preventDefault(); event.stopPropagation(); onContextMenu({ tabId: tab.id, x: event.clientX, y: event.clientY }); }}
       onMouseDown={(event) => { if (event.button === 1) event.preventDefault(); }}
       onAuxClick={(event) => { if (event.button === 1) { event.preventDefault(); event.stopPropagation(); onClose(tab.id); } }}
       onDoubleClick={() => onStartEditing(tab)} data-hover-tooltip={tab.workspacePath ?? label}

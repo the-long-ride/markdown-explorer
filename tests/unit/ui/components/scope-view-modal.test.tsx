@@ -6,10 +6,13 @@ import { getExportScopeTranslations } from '../../../../ui/src/contexts/exportSc
 import { SCOPE_NAVIGATION_REQUEST_EVENT, SCOPE_NAVIGATION_STATE_EVENT } from '../../../../ui/src/components/Modal/scopeHistory';
 import { extractScopeTocEntries, ScopeViewToc } from '../../../../ui/src/components/Modal/ScopeViewToc';
 import type { DocumentSnapshot } from '../../../../ui/src/export/documentSnapshot';
+import { OPEN_TOUCH_ACTION_SHEET_EVENT, type TouchActionSheetRequest } from '../../../../ui/src/mobile/useTouchHoldHelp';
+import { TouchActionSheet } from '../../../../ui/src/components/Mobile/TouchActionSheet';
 
 const mocks = vi.hoisted(() => ({
   loadDocumentSnapshot: vi.fn(),
   postMessage: vi.fn(),
+  copyToClipboard: vi.fn(),
   scheduleEnhancements: vi.fn(() => () => {}),
   toggleViewDropdown: vi.fn(),
   switchView: vi.fn(),
@@ -36,7 +39,7 @@ vi.mock('../../../../ui/src/contexts/PlatformContext', () => ({
     onMessage: () => () => {},
     getState: () => undefined,
     setState: () => {},
-    copyToClipboard: () => {},
+    copyToClipboard: mocks.copyToClipboard,
   }),
 }));
 
@@ -179,6 +182,7 @@ describe('ScopeViewModal', () => {
   beforeEach(() => {
     mocks.loadDocumentSnapshot.mockReset();
     mocks.postMessage.mockReset();
+    mocks.copyToClipboard.mockReset();
     mocks.scheduleEnhancements.mockReset();
     mocks.scheduleEnhancements.mockImplementation(() => () => {});
     mocks.toggleViewDropdown.mockReset();
@@ -270,6 +274,12 @@ describe('ScopeViewModal', () => {
     expect(screen.getByRole('menu')).toBeInTheDocument();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    const closeSheet = vi.fn();
+    const sheet = render(<TouchActionSheet request={{ title: 'External link', helpId: 'doc-link', items: [] }} onClose={closeSheet} onOpenHelp={vi.fn()} />);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(closeSheet).toHaveBeenCalledOnce();
+    expect(onClose).not.toHaveBeenCalled();
+    sheet.unmount();
     const media = document.createElement('div');
     media.id = 'mediaModal';
     document.body.append(media);
@@ -493,6 +503,42 @@ describe('ScopeViewModal', () => {
     render(<ScopeViewModal initialFile={files[0]} files={files} onClose={vi.fn()} />);
     expect(fireEvent.click(await screen.findByRole('link', { name: 'Mail' }))).toBe(true);
     expect(mocks.postMessage).not.toHaveBeenCalled();
+  });
+
+  it.each(['release', 'native contextmenu'])('provides usable external-link touch actions in Scope View on %s', async (trigger) => {
+    mocks.loadDocumentSnapshot.mockResolvedValue({ ...snapshot(files[0]), html: '<a href="https://example.test/docs">External</a>', toc: [] });
+    const { unmount } = render(<ScopeViewModal initialFile={files[0]} files={files} onClose={vi.fn()} />);
+    const anchor = await screen.findByRole('link', { name: 'External' });
+    const marker = document.createElement('div');
+    marker.className = 'app app--mobile-web';
+    document.body.append(marker);
+    const sheets: TouchActionSheetRequest[] = [];
+    const onSheet = (event: Event) => sheets.push((event as CustomEvent<TouchActionSheetRequest>).detail);
+    window.addEventListener(OPEN_TOUCH_ACTION_SHEET_EVENT, onSheet);
+    vi.useFakeTimers();
+    try {
+      const down = new Event('pointerdown', { bubbles: true });
+      Object.defineProperties(down, { pointerType: { value: 'touch' }, pointerId: { value: 1 }, clientX: { value: 50 }, clientY: { value: 50 } });
+      fireEvent(anchor, down);
+      act(() => { vi.advanceTimersByTime(500); });
+      if (trigger === 'native contextmenu') fireEvent.contextMenu(anchor, { clientX: 50, clientY: 50 });
+      fireEvent(anchor, Object.assign(new Event('pointerup', { bubbles: true }), { pointerId: 1, clientX: 50, clientY: 50 }));
+      expect(sheets).toHaveLength(1);
+      expect(sheets[0].items.map((item) => item.id)).toEqual(['open-link', 'copy-link']);
+      // Choosing an action starts a fresh pointer sequence, clearing only the
+      // browser-generated release click guard (not swallowing anchor.click()).
+      fireEvent.pointerDown(document.body);
+      act(() => sheets[0].items.find((item) => item.id === 'copy-link')!.onSelect());
+      expect(mocks.copyToClipboard).toHaveBeenCalledWith('https://example.test/docs');
+      act(() => sheets[0].items.find((item) => item.id === 'open-link')!.onSelect());
+      expect(mocks.postMessage).toHaveBeenCalledExactlyOnceWith({ command: 'openExternal', url: 'https://example.test/docs' });
+      expect(mocks.loadDocumentSnapshot).toHaveBeenCalledTimes(1);
+    } finally {
+      unmount();
+      marker.remove();
+      window.removeEventListener(OPEN_TOUCH_ACTION_SHEET_EVENT, onSheet);
+      vi.useRealTimers();
+    }
   });
 
   it('handles external, fragment, missing workspace, and image links without replacing the scope', async () => {

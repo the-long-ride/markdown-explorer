@@ -129,11 +129,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   // `navigate` is a dependency of every document's interaction wiring; keeping
   // its identity stable stops tab switches / pane focus from rebuilding both
   // split panes. It reads the latest routing inputs from this ref instead.
-  const navigateDepsRef = useRef({ getCachedContentTabPath, splitView: state.splitView });
-  navigateDepsRef.current = { getCachedContentTabPath, splitView: state.splitView };
+  const navigateDepsRef = useRef({ getCachedContentTabPath, splitView: state.splitView, appRuntime: state.appRuntime });
+  navigateDepsRef.current = { getCachedContentTabPath, splitView: state.splitView, appRuntime: state.appRuntime };
 
   const navigate = useCallback((fsPath: string | null, options?: NavigateOptions) => {
-    const targetPath = fsPath ?? '';
+    const navigationPath = fsPath ?? '';
+    const web = navigateDepsRef.current.appRuntime === 'web';
+    const targetPath = web ? navigationPath.replace(/^\/+/, '') : navigationPath;
     if (targetPath && options?.htmlPreviewOverride !== undefined) {
       pendingHtmlPreviewNavigationRef.current = { filePath: targetPath, enabled: options.htmlPreviewOverride };
     } else {
@@ -163,7 +165,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           dispatch({ type: 'SET_CONTENT_TAB_HTML_PREVIEW', filePath: cachedPath, enabled: options.htmlPreviewOverride });
           pendingHtmlPreviewNavigationRef.current = null;
         }
-        bridge.postMessage({ command: 'navigate', path: cachedPath });
+        bridge.postMessage({ command: 'navigate', path: web ? navigationPath : cachedPath });
         return;
       }
       if (navigateDepsRef.current.splitView.enabled) {
@@ -171,7 +173,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       }
     }
     dispatch({ type: 'SET_LOADING' });
-    bridge.postMessage({ command: 'navigate', path: targetPath });
+    bridge.postMessage({ command: 'navigate', path: navigationPath });
   }, [bridge]);
 
   const activateContentTab = useCallback((fsPath: string) => {

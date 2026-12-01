@@ -184,11 +184,10 @@ export function Topbar({
         {state.relativePath && state.relativePath !== 'Welcome Page' && <span className="tooltip-text"><span className="tooltip-content-wrap">{breakablePath}</span></span>}
       </div>
 
-      {!isRevisionMode && isMarkdown && state.currentFile && (
-        <MindMapModeSwitch mode={viewMode} language={currentLang} onChange={selectMindMapMode} />
-      )}
-
       <div className="topbar__actions">
+        {!isRevisionMode && isMarkdown && state.currentFile && state.settings.graphCardsEnabled !== false && (
+          <MindMapModeSwitch mode={viewMode} language={currentLang} onChange={selectMindMapMode} />
+        )}
         {!isRevisionMode && editingEnabled && activeDocumentSession && state.currentFile && (
           <MarkdownEditingHeaderActions filePath={state.currentFile} session={activeDocumentSession} labels={editorT} saveShortcut={getEnabledShortcut(state.settings, 'saveCurrentDocument')} editShortcut={getEnabledShortcut(state.settings, 'editCurrentDocument')} plainShortcut={getEnabledShortcut(state.settings, 'plainEditCurrentDocument')} onModeChange={selectDocumentEditMode} onSave={saveDocument} />
         )}

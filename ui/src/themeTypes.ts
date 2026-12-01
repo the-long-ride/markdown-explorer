@@ -89,6 +89,7 @@ export interface AppSettings {
   documentConversion: boolean;
   historySidebarEnabled: boolean;
   markdownEditingEnabled: boolean;
+  graphCardsEnabled: boolean;
   scopeFocus?: Record<string, string[]>;
   searchScopeFocus?: Record<string, string[]>;
   sidebarPinnedItems?: Record<string, SidebarPinnedItem[]>;
@@ -117,6 +118,7 @@ export interface PersistedState {
   documentConversion?: boolean;
   historySidebarEnabled?: boolean;
   markdownEditingEnabled?: boolean;
+  graphCardsEnabled?: boolean;
   scopeFocus?: Record<string, string[]>;
   searchScopeFocus?: Record<string, string[]>;
   sidebarPinnedItems?: Record<string, SidebarPinnedItem[]>;

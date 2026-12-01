@@ -25,10 +25,10 @@ test.describe('Track C: AFFiNE Mind Map / Graph Cards + A+C Expand-to-Read (ER-6
     await expect(page.locator('.mindmap-minimap')).toBeVisible();
 
     // Switch layouts (Radial, Frames, Mind Map) and toggle a filter
-    await page.locator('.mindmap-hud button:has-text("Radial")').click();
-    await page.locator('.mindmap-hud button:has-text("Frames")').click();
+    await page.locator('.mindmap-hud').getByRole('button', { name: 'Radial', exact: true }).click();
+    await page.locator('.mindmap-hud').getByRole('button', { name: 'Frames', exact: true }).click();
     await expect(page.locator('.mindmap-frame').first()).toBeVisible();
-    await page.locator('.mindmap-hud button:has-text("Mind Map")').click();
+    await page.locator('.mindmap-hud').getByRole('button', { name: 'Mind Map', exact: true }).click();
     await page.locator('.mindmap-hud__filter').first().click();
     await page.locator('.mindmap-hud__filter').first().click();
 
@@ -42,12 +42,15 @@ test.describe('Track C: AFFiNE Mind Map / Graph Cards + A+C Expand-to-Read (ER-6
       await page.mouse.move(beforeBox.x + 110, beforeBox.y + 60, { steps: 5 });
       await page.mouse.up();
     }
-    await page.locator('.mindmap-hud button:has-text("Reset")').first().click();
+    await page.locator('.mindmap-hud').getByRole('button', { name: 'Reset Layout', exact: true }).click();
 
     // A+C Expand to Read: click section card -> Centered Spotlight Reader
     await sectionCard.click();
     const spotlight = page.locator('.mindmap-reader--spotlight');
     await expect(spotlight).toBeVisible();
+    // A visible dialog is not enough: its flex scroll body previously collapsed to ~30px.
+    await expect.poll(() => spotlight.locator('.mindmap-reader__scroll').evaluate((el) => el.clientHeight)).toBeGreaterThan(250);
+    await expect(spotlight.locator('.mindmap-reader__body')).toBeVisible();
 
     // Navigate with ArrowRight and toggle Dock to Side split reader
     await page.keyboard.press('ArrowRight');

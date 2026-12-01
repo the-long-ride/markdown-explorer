@@ -14,6 +14,7 @@
 .app--tablet-web {
   --mobile-dock-h: 54px;
   --mobile-header-h: 44px;
+  --mobile-panel-top: calc(max(var(--mobile-header-h, 44px), var(--modal-region-top, 44px)) + var(--mobile-panel-gap, 0px));
   min-width: 0;
   height: 100dvh;
 }
@@ -34,7 +35,7 @@
 .app--mobile-web .sidebar,
 .app--tablet-web .sidebar {
   position: fixed;
-  top: var(--mobile-header-h, 44px);
+  top: var(--mobile-panel-top);
   bottom: 0;
   left: 0;
   z-index: var(--z-sidebar);
@@ -62,7 +63,7 @@
 .app--tablet-web .toc-panel {
   display: flex;
   position: fixed;
-  top: var(--mobile-header-h, 44px);
+  top: var(--mobile-panel-top);
   bottom: 0;
   right: 0;
   z-index: var(--z-sidebar);
@@ -83,6 +84,28 @@
 }
 
 /* ── Phone Web Layout (<= 767px) ─────────────────────────────── */
+/* Root defaults keep explicit Theme Remix inline overrides effective. */
+:root:has(.app--mobile-web) {
+  --content-pad-x: 8px;
+  --section-header-pad-x: 10px;
+  --section-body-pad-x: 10px;
+}
+
+/* Keep theme surfaces, without stacking desktop gutters on a phone. */
+.app--mobile-web .body {
+  gap: 0;
+  padding-inline: 0;
+}
+
+.app--mobile-web .content__scroll:where(:not(.content__scroll--plain-edit):not(.content__scroll--mindmap):not(.content__scroll--html-preview)) {
+  padding-inline: var(--content-pad-x);
+}
+
+.app--mobile-web .content__scroll > .mdn-body:not(.mdn-body--html-preview) {
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
 .app--mobile-web .topbar,
 .app--mobile-web .desktop-tabbar {
   height: var(--mobile-header-h, 44px);
@@ -100,8 +123,6 @@
 .app--mobile-web .topbar__window-controls,
 .app--mobile-web .desktop-tabbar__navigation-separator,
 .app--mobile-web .desktop-tabbar__navigation-actions,
-.app--mobile-web .desktop-tabbar__tabs-wrap,
-.app--mobile-web .desktop-tabbar__new,
 .app--mobile-web .desktop-tabbar__document-actions,
 .app--mobile-web .desktop-tabbar__window-controls,
 .app--mobile-web .web-demo-nav,
@@ -334,16 +355,16 @@
 .mobile-more-sheet__body {
   flex: 1 1 auto;
   overflow-y: auto;
-  padding: 12px 14px 16px;
+  padding: 8px 12px 12px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .mobile-more-sheet__group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
 }
 
 .mobile-more-sheet__group-header {
@@ -410,15 +431,15 @@
 .mobile-more-sheet__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 5px;
 }
 
 .mobile-more-sheet__action {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 0 10px;
+  min-height: 44px;
+  padding: 4px 8px;
   border: var(--stroke-w) solid var(--bd-s);
   border-radius: var(--r);
   background: var(--bg-s);
@@ -464,7 +485,7 @@
 
 .mobile-drawer-backdrop {
   position: fixed;
-  inset: var(--mobile-header-h, 44px) 0 0 0;
+  inset: var(--mobile-panel-top) 0 0 0;
   z-index: calc(var(--z-sidebar) - 1);
   background: var(--modal-bg);
 }

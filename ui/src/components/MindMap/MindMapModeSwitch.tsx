@@ -1,5 +1,6 @@
 import { getMindMapTranslations } from '../../mindmap/mindmapTranslations';
 import type { MindMapViewMode } from '../../mindmap/types';
+import { TooltipButton } from '../shared/TooltipButton';
 
 export interface MindMapModeSwitchProps {
   readonly mode: MindMapViewMode;
@@ -18,7 +19,9 @@ export function MindMapModeSwitch({
 
   return (
     <div className="mindmap-mode-switch" role="group" aria-label={t.modeSwitchLabel}>
-      <button
+      <TooltipButton
+        tooltip={t.pageView}
+        portalTooltip
         type="button"
         className={`mindmap-mode-switch__btn${mode === 'page' ? ' is-active' : ''}`}
         aria-pressed={mode === 'page'}
@@ -31,9 +34,10 @@ export function MindMapModeSwitch({
           <line x1="8" y1="13" x2="16" y2="13" />
           <line x1="8" y1="17" x2="13" y2="17" />
         </svg>
-        <span>{t.pageView}</span>
-      </button>
-      <button
+      </TooltipButton>
+      <TooltipButton
+        tooltip={t.graphCards}
+        portalTooltip
         type="button"
         className={`mindmap-mode-switch__btn${mode === 'graph' ? ' is-active' : ''}`}
         aria-pressed={mode === 'graph'}
@@ -46,8 +50,7 @@ export function MindMapModeSwitch({
           <rect x="16" y="15" width="6" height="6" rx="1.5" />
           <path d="M8 12h4c1.5 0 2-6 4-6M8 12h4c1.5 0 2 6 4 6" />
         </svg>
-        <span>{t.graphCards}</span>
-      </button>
+      </TooltipButton>
     </div>
   );
 }

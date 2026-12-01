@@ -26,6 +26,29 @@ function wrapperFor(bridge: PlatformBridge) {
 }
 
 describe('split active-pane navigation', () => {
+  it.each([false, true])('keeps rooted web requests separate from pane/cache keys (cached=%s)', (cached) => {
+    const bridge = createBridge();
+    const { result } = renderHook(() => useAppState(), { wrapper: wrapperFor(bridge) });
+    const message = (filePath: string) => ({
+      command: 'renderContent' as const, filePath, relativePath: filePath, title: filePath,
+      html: `<h1>${filePath}</h1>`, markdownSource: `# ${filePath}`,
+      frontmatter: {}, toc: [], fileList: [], previewInfo: null,
+    });
+    act(() => {
+      result.current.dispatch({ type: 'READY_ACK', fileList: [], tree: null, theme: 'dark',
+        themeStyle: 'bento', defaultExpanded: true, workspaceName: 'Test', appRuntime: 'web' });
+      if (cached) result.current.dispatch({ type: 'RENDER_CONTENT', msg: message('nested/c.md') });
+      result.current.dispatch({ type: 'RENDER_CONTENT', msg: message('nested/a.md') });
+      result.current.dispatch({ type: 'OPEN_SPLIT_VIEW', filePath: 'nested/b.md' } as any);
+    });
+    act(() => result.current.navigate('/nested/c.md'));
+    expect(result.current.state.splitView.secondary.filePath).toBe('nested/c.md');
+    expect(bridge.postMessage).toHaveBeenLastCalledWith({ command: 'navigate', path: '/nested/c.md' });
+    act(() => result.current.dispatch({ type: 'RENDER_CONTENT', msg: message('nested/c.md') }));
+    expect(result.current.state.contentTabs.some((tab) => tab.filePath === result.current.state.splitView.secondary.filePath)).toBe(true);
+    expect(result.current.state.splitView.primary.filePath).toBe('nested/a.md');
+  });
+
   it('replaces only the active pane while still requesting the target document', () => {
     const bridge = createBridge();
     const { result } = renderHook(() => useAppState(), { wrapper: wrapperFor(bridge) });

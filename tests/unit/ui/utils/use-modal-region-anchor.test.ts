@@ -5,6 +5,31 @@ import { useModalRegionAnchor } from '../../../../ui/src/utils/useModalRegionAnc
 afterEach(() => { document.body.innerHTML = ''; vi.unstubAllGlobals(); });
 
 describe('useModalRegionAnchor', () => {
+  it('measures a lazy-mounted header and remeasures theme margin changes without a resize', async () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    const frames: Array<() => void> = [];
+    vi.stubGlobal('requestAnimationFrame', (cb: () => void) => { frames.push(cb); return frames.length; });
+    const { unmount } = renderHook(() => useModalRegionAnchor());
+    const top = document.createElement('div');
+    top.className = 'topbar';
+    let bottom = 54;
+    top.getBoundingClientRect = () => ({ bottom } as DOMRect);
+    document.body.append(top);
+    await Promise.resolve();
+    frames.shift()!();
+    expect(document.documentElement.style.getPropertyValue('--measured-header-bottom')).toBe('54px');
+    bottom = 62;
+    document.documentElement.setAttribute('data-theme-style', 'glass');
+    await Promise.resolve();
+    frames.shift()!();
+    expect(document.documentElement.style.getPropertyValue('--measured-header-bottom')).toBe('62px');
+    top.remove();
+    await Promise.resolve();
+    frames.shift()!();
+    expect(document.documentElement.style.getPropertyValue('--measured-header-bottom')).toBe('');
+    unmount();
+    document.documentElement.removeAttribute('data-theme-style');
+  });
   it('measures the header, observes resizes and cleans up', () => {
     const observers: any[] = [];
     vi.stubGlobal('ResizeObserver', class { cb: any; observe = vi.fn(); unobserve = vi.fn(); disconnect = vi.fn(); constructor(cb: any) { this.cb = cb; observers.push(this); } });

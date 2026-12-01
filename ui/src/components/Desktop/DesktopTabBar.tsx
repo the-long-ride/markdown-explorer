@@ -70,7 +70,6 @@ export function DesktopTabBar({
   const isNativeEditRuntime = state.appRuntime === 'desktop' || state.appRuntime === 'tauri' || state.appRuntime === 'vscode';
   const { viewMode, isMarkdownFile: isMarkdown, selectMindMapMode, selectDocumentEditMode } = useMindMapNavigation();
   const editingEnabled = isMarkdownEditingAvailable(state.settings);
-  const mobileFileLabel = state.relativePath?.split(/[\\/]/).filter(Boolean).pop() || state.workspaceName || '';
   const activeDocumentSession = state.currentFile
     ? state.documentSessions?.[documentSessionKey(state.currentFile)]
     : undefined;
@@ -326,11 +325,6 @@ export function DesktopTabBar({
           position={contextMenu} tabIndex={contextMenuTabIndex} tabCount={workspaceTabs.length}
           onAction={handleContextMenuAction} onClose={() => setContextMenu(null)} />
       )}
-      {mobileFileLabel && (
-        <button type="button" className="desktop-tabbar__mobile-title" onClick={onSidebarToggle} data-help-id="dock-files">
-          <span className="desktop-tabbar__mobile-title-text">{mobileFileLabel}</span>
-        </button>
-      )}
       <TooltipButton
         className="btn btn--icon desktop-tabbar__new topbar__new-workspace-btn topbar__action-btn"
         onClick={onNewTab}
@@ -338,7 +332,7 @@ export function DesktopTabBar({
         shortcut={getEnabledShortcut(state.settings, 'workspaceSelection')}
         icon={<PlusIcon />}
       />
-      {!isRevisionMode && isMarkdown && state.currentFile && (
+      {!isRevisionMode && isMarkdown && state.currentFile && state.settings.graphCardsEnabled !== false && (
         <MindMapModeSwitch mode={viewMode} language={currentLang} onChange={selectMindMapMode} />
       )}
       {editingEnabled && activeDocumentSession && state.currentFile && (

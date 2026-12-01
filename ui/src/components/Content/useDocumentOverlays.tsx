@@ -31,6 +31,7 @@ interface DocumentOverlayArgs {
   document: DocumentOverlayDocument;
   bodyRef: RefObject<HTMLElement | null>;
   onImageClick: (el: HTMLElement) => void;
+  navigate?: (path: string) => void;
   disableBookmarks?: boolean;
   disableScope?: boolean;
 }
@@ -47,6 +48,7 @@ export function useDocumentOverlays({
   document: doc,
   bodyRef,
   onImageClick,
+  navigate,
   disableBookmarks = false,
   disableScope = false,
 }: DocumentOverlayArgs) {
@@ -134,7 +136,8 @@ export function useDocumentOverlays({
     closeLinkMenu: () => setLinkMenu(null),
   });
 
-  const scopeTarget = !disableScope && linkMenu?.link ? findScopeFile(linkMenu.link, state.fileList, doc.filePath) : null;
+  const workspaceTarget = linkMenu?.link ? findScopeFile(linkMenu.link, state.fileList, doc.filePath) : null;
+  const scopeTarget = !disableScope ? workspaceTarget : null;
 
   const overlays: ReactNode = (
     <>
@@ -143,12 +146,17 @@ export function useDocumentOverlays({
       {bookmarksEnabled && <BookmarkSelectionMenu state={bookmarkSelection} workspaceName={state.workspaceName} workspacePath={state.workspacePath} filePath={doc.filePath} translations={t.bookmarks} onClose={closeBookmarkSelection} />}
       {linkMenu && (
         <LinkContextMenu
-          state={linkMenu} menuLabel={t.previewActions.linkMenu} openLabel={t.previewActions.openInBrowser}
+          state={linkMenu} menuLabel={t.previewActions.linkMenu} openLabel={workspaceTarget && navigate ? scopeT.openFile : t.previewActions.openInBrowser}
           copyLabel={t.previewActions.copyLink} copyImageLabel={t.previewActions.copyImage} saveImageLabel={t.previewActions.saveImagePng}
           bookmarkLabel={bookmarksEnabled ? t.bookmarks.addSelection : undefined}
           scopeLabel={scopeTarget ? scopeT.openAsScope : undefined}
           onOpenScope={scopeTarget ? () => { setScopeFile(scopeTarget); setLinkMenu(null); } : undefined}
-          onOpen={handleOpenResolvedLink} onCopy={handleCopyResolvedLink} onCopyImage={handleCopyImage} onSaveImage={handleSaveImage}
+          onOpen={workspaceTarget && navigate ? () => {
+            setLinkMenu(null);
+            // The web host resolves non-rooted inputs against the current folder.
+            navigate(state.appRuntime === 'web' ? `/${workspaceTarget.relativePath.replace(/\\/g, '/').replace(/^\/+/, '')}` : workspaceTarget.fsPath);
+          } : handleOpenResolvedLink}
+          onCopy={handleCopyResolvedLink} onCopyImage={handleCopyImage} onSaveImage={handleSaveImage}
           onBookmark={bookmarksEnabled && linkMenu.bookmarkTarget ? () => {
             const opened = linkMenu.bookmarkTarget ? openBookmarkDialogForElement(linkMenu.bookmarkTarget, linkMenu.x, linkMenu.y) : false;
             if (!opened) showActionNotice(t.bookmarks.targetUnavailable, 'error');

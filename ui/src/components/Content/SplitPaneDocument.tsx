@@ -45,6 +45,7 @@ function PaneInteractions({ env, paneId, projection, renderVersion, isFullHtmlPr
     bridge: env.bridge,
     bodyRef,
     onImageClick: env.onImageClick,
+    navigate: env.navigate,
     document: {
       filePath: projection.filePath,
       relativePath: projection.relativePath,

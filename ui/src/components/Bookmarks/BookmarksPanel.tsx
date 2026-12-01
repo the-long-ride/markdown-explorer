@@ -120,7 +120,7 @@ export function BookmarksPanel({ visible, viewMode, workspaces, activeWorkspaceK
       {...touchHold}
       onClick={() => { if (selectionMode) toggleSelected(bookmark.id); }}
       onDoubleClick={() => { if (!selectionMode) onNavigate(bookmark); }}
-      onContextMenu={(event) => { event.preventDefault(); if (!selectionMode) openMenu(bookmark, event.currentTarget); }}
+      onContextMenu={(event) => { if (touchHold.onContextMenu(event)) return; event.preventDefault(); if (!selectionMode) openMenu(bookmark, event.currentTarget); }}
       onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activateItem(bookmark); } }}
     >
       {selectionMode ? (
