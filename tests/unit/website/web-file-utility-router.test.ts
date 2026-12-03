@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createUserVirtualWorkspace, getVirtualWorkspaceSnapshot, setVirtualWorkspaceFileContent } from '../../../website-app/src/user-virtual-workspaces';
+import {
+  createUserVirtualWorkspace,
+  getVirtualWorkspaceFileContent,
+  getVirtualWorkspaceSnapshot,
+  setVirtualWorkspaceFileContent,
+  VIRTUAL_WORKSPACE_CONTENT_PREFIX,
+} from '../../../website-app/src/user-virtual-workspaces';
 import { buildMdFileFromName } from '../../../website-app/src/web-file-content';
 import { handleWebFileUtilityMessage } from '../../../website-app/src/web-file-utility-router';
 import { BrowserSearchIndex } from '../../../website-app/src/search-index';
@@ -88,6 +94,49 @@ describe('file utility router', () => {
     expect(await dispatch('deleteWorkspaceEntries', {})).toMatchObject({ deleted: [], failed: [] });
     expect(await dispatch('scanInsightsWorkspace')).toMatchObject({ command: 'insightsScanComplete' });
     expect(await dispatch('readInsightsDocumentSource', { relativePath: 'Welcome.md' })).toMatchObject({ status: 'ok' });
+  });
+
+  it('reports rejected virtual document writes without refreshing and allows a retry', async () => {
+    const { id, path } = createUserVirtualWorkspace('Scratch');
+    const filePath = 'Welcome.md';
+    const savedText = getVirtualWorkspaceFileContent(path, filePath);
+    const source = '# Unsaved draft';
+    expect(savedText).toContain('Welcome');
+    const onVirtualSaveFailure = vi.fn();
+    const { dispatch, deps, send } = router({ getActiveWorkspacePath: () => path, onVirtualSaveFailure });
+    const originalSetItem = Storage.prototype.setItem;
+    const storageWrite = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (key === VIRTUAL_WORKSPACE_CONTENT_PREFIX + id) {
+        throw new DOMException('Storage is full', 'QuotaExceededError');
+      }
+      originalSetItem.call(this, key, value);
+    });
+
+    expect(await dispatch('saveDocument', { filePath, source })).toEqual({
+      command: 'saveDocumentResult',
+      requestId: 'req',
+      filePath,
+      ok: false,
+      reason: 'write-failed',
+    });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(deps.refreshWorkspace).not.toHaveBeenCalled();
+    expect(onVirtualSaveFailure).toHaveBeenCalledTimes(1);
+    expect(getVirtualWorkspaceFileContent(path, filePath)).toBe(savedText);
+
+    storageWrite.mockRestore();
+    expect(await dispatch('saveDocument', { filePath, source })).toMatchObject({ ok: true });
+    expect(deps.refreshWorkspace).toHaveBeenCalledTimes(1);
+    expect(onVirtualSaveFailure).toHaveBeenCalledTimes(1);
+    expect(getVirtualWorkspaceFileContent(path, filePath)).toBe(source);
+  });
+
+  it('does not acknowledge saves when browser storage is unavailable', async () => {
+    vi.stubGlobal('localStorage', undefined);
+    const { dispatch, deps } = router({ getActiveWorkspacePath: () => 'virtual://unavailable' });
+    expect(await dispatch('saveDocument', { filePath: 'notes.md', source: '# Draft' }))
+      .toMatchObject({ ok: false, reason: 'write-failed' });
+    expect(deps.refreshWorkspace).not.toHaveBeenCalled();
   });
 
   it('handles incomplete messages from a virtual workspace', async () => {

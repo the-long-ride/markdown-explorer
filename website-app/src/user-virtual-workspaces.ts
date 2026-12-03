@@ -103,11 +103,15 @@ function loadContentMap(pathOrId: string): Record<string, string> {
   }
 }
 
-function saveContentMap(pathOrId: string, map: Record<string, string>): void {
+function saveContentMap(pathOrId: string, map: Record<string, string>): boolean {
   const id = parseVirtualWorkspaceId(pathOrId);
   try {
-    getStorage().setItem(VIRTUAL_WORKSPACE_CONTENT_PREFIX + id, JSON.stringify(map));
-  } catch {}
+    if (typeof localStorage === 'undefined') return false;
+    localStorage.setItem(VIRTUAL_WORKSPACE_CONTENT_PREFIX + id, JSON.stringify(map));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function getVirtualWorkspaceFileContent(pathOrId: string, relativePath: string): string | null {
@@ -115,10 +119,10 @@ export function getVirtualWorkspaceFileContent(pathOrId: string, relativePath: s
   return typeof contents[relativePath] === 'string' ? contents[relativePath] : null;
 }
 
-export function setVirtualWorkspaceFileContent(pathOrId: string, relativePath: string, content: string): void {
+export function setVirtualWorkspaceFileContent(pathOrId: string, relativePath: string, content: string): boolean {
   const contents = loadContentMap(pathOrId);
   contents[relativePath] = content;
-  saveContentMap(pathOrId, contents);
+  return saveContentMap(pathOrId, contents);
 }
 
 export function renameVirtualWorkspaceContent(pathOrId: string, oldPath: string, newPath: string): void {
