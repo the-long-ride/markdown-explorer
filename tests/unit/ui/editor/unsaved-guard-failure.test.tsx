@@ -94,6 +94,10 @@ describe('unsaved changes guard: interruptions and failures', () => {
     expect(alert).toHaveTextContent('Could not save the file.');
     expect(alert).toHaveTextContent(text);
     expect(commit).not.toHaveBeenCalled();
+    expect(context!.state.documentSessions['/docs/a.md']).toMatchObject({
+      source: '# B',
+      persistedSource: '# A',
+    });
     expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
   });

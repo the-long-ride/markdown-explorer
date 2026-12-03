@@ -3,7 +3,10 @@ import { BrowserSearchIndex } from './search-index';
 import { BrowserRecentWorkspaces } from './recent-workspaces';
 import { rewriteMediaUrls, revokeAll } from './media-resolver';
 import { pickDirectory, pickFile, verifyPermission } from './file-access';
-import type { MdFile, FolderNode } from '../../ui/src/types';
+import type { MdFile, FolderNode, PersistedState } from '../../ui/src/types';
+import { getEditorUiTranslations } from '../../ui/src/contexts/editorUiTranslations';
+import { createWebBridge } from '../../ui/src/platform/web';
+import { dispatchActionNotice } from '../../ui/src/utils/actionNotice';
 import { version as appVersion } from '../package.json';
 import { createTestModeHandlers } from './web-test-host';
 import { createFileModeHandlers } from './web-file-mode';
@@ -169,6 +172,10 @@ bus.addEventListener('webview-message', async (e: Event) => {
     getSearchIndex: () => searchIndex, getSingleFileHandle: () => singleFileHandle, getFlatList: () => flatList,
     getActiveWorkspacePath: () => activeWorkspacePath, getWorkspaceTree: () => workspaceTree, getActiveHandle: () => activeHandle,
     send, refreshWorkspace: refreshWorkspaceTree, searchGeneration: workspaceSearchGeneration,
+    onVirtualSaveFailure: () => {
+      const labels = getEditorUiTranslations(createWebBridge().getState<PersistedState>()?.language);
+      dispatchActionNotice(`${labels.saveFailed} ${labels.saveFailedWriteFailed}`, 'error');
+    },
     onRename: (oldPath, newPath, origin) => {
       if (activeHandle !== origin) return;
       if (currentFile === oldPath || currentFile?.startsWith(oldPath + '/')) currentFile = newPath + currentFile.slice(oldPath.length);

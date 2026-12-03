@@ -31,6 +31,7 @@ interface FileUtilityRouterDeps {
   send: (message: unknown) => void;
   onRename?: (oldPath: string, newPath: string, origin: FileSystemDirectoryHandle | null) => void;
   refreshWorkspace: () => Promise<void>;
+  onVirtualSaveFailure?: () => void;
   searchGeneration?: { value: number };
 }
 
@@ -154,15 +155,16 @@ export async function handleWebFileUtilityMessage(
       case 'saveDocument': {
         const requestedPath = String(msg.filePath || '');
         const source = String(msg.source ?? '');
-        setVirtualWorkspaceFileContent(activeWorkspacePath, requestedPath, source);
-        await deps.refreshWorkspace();
+        const ok = setVirtualWorkspaceFileContent(activeWorkspacePath, requestedPath, source);
+        if (ok) await deps.refreshWorkspace();
         deps.send({
           command: 'saveDocumentResult',
           requestId: msg.requestId,
           filePath: requestedPath,
-          ok: true,
-          revision: String(source.length),
+          ok,
+          ...(ok ? { revision: String(source.length) } : { reason: 'write-failed' }),
         });
+        if (!ok) deps.onVirtualSaveFailure?.();
         return true;
       }
       case 'searchWorkspace': {
