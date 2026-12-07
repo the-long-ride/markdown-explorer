@@ -40,8 +40,17 @@ export function syncStickyTableHeaders(scrollContainer: HTMLElement | null): voi
   if (!scrollContainer) return;
   scrollContainer.dataset.mdnJsStickyHeaders = 'true';
   const padBottom = parseFloat(window.getComputedStyle(scrollContainer).paddingBottom || '0') || 0;
-  scrollContainer.style.setProperty('--mdn-sticky-bottom-offset', `${-padBottom}px`);
   const rectScroll = scrollContainer.getBoundingClientRect();
+  let bottomInset = 0;
+  if (scrollContainer.classList.contains('content__scroll')) {
+    const dock = document.querySelector<HTMLElement>('.mobile-thumb-dock');
+    const dockRect = dock?.getBoundingClientRect();
+    if (dock && dockRect && dockRect.height > 0 && rectScroll.bottom > dockRect.top) {
+      const probe = document.elementFromPoint(dockRect.left + dockRect.width / 2, dockRect.top + 2);
+      if (probe && dock.contains(probe)) bottomInset = rectScroll.bottom - dockRect.top;
+    }
+  }
+  scrollContainer.style.setProperty('--mdn-sticky-bottom-offset', `${bottomInset - padBottom}px`);
   const baseStickyTop = rectScroll.top + scrollContainer.clientTop;
   let stickyTop = baseStickyTop;
 

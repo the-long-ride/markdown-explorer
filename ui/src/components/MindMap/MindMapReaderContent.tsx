@@ -3,7 +3,7 @@ import { applyPreviewActionTranslations } from '../../dom/htmlPreviewActions';
 import { getTranslations } from '../../contexts/translations';
 import type { MindMapTranslations } from '../../mindmap/mindmapTranslations';
 import type { MindMapLeafNode, MindMapSectionNode } from '../../mindmap/types';
-import { isWorkspaceNavigationHref } from '../Content/contentUtils';
+import { attachContentScrollHandler, isWorkspaceNavigationHref, syncStickyTableHeaders } from '../Content/contentUtils';
 import { useDocumentEnvironment } from '../Content/DocumentEnvironmentContext';
 import { findDocumentMediaTarget } from '../Content/documentMediaTarget';
 import { createHeadingSectionInteractions } from '../Content/headingSectionInteractions';
@@ -67,12 +67,17 @@ export function MindMapReaderContent({
     }
 
     const enhancementState = docEnv?.state ?? { theme: resolvedTheme };
+    const scrollContainer = scrollRef.current;
+    const handleScroll = () => syncStickyTableHeaders(scrollContainer);
+    const detachScrollHandler = attachContentScrollHandler(scrollContainer, handleScroll);
+    window.addEventListener('resize', handleScroll);
+    handleScroll();
     const startEnhancements = () =>
       scheduleContentEnhancements({
         body,
         state: enhancementState,
         scrollRef,
-        handleScroll: () => {},
+        handleScroll,
         mermaidRunIdRef,
       });
     const disposeMermaid = installMermaidContentLifecycle({
@@ -87,6 +92,8 @@ export function MindMapReaderContent({
     return () => {
       disposeMermaid();
       headingSections.dispose();
+      detachScrollHandler?.();
+      window.removeEventListener('resize', handleScroll);
     };
   }, [docEnv?.state, filePath, resolvedLang, resolvedTheme, scrollRef, section.anchorId, section.htmlSlice]);
 

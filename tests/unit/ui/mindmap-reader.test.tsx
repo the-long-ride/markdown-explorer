@@ -74,7 +74,17 @@ describe('MindMapReaderOverlay (A+C Expand-to-Read)', () => {
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
     expect(dialog).toHaveTextContent('Overview body with API and Other and Jump.');
-    expect(dialog.querySelector('table.mdn-table')).toBeTruthy();
+    const table = dialog.querySelector('table.mdn-table') as HTMLTableElement;
+    expect(table).toBeTruthy();
+
+    const scroll = dialog.querySelector('.mindmap-reader__scroll') as HTMLElement;
+    const thead = table.querySelector('thead') as HTMLElement;
+    scroll.getBoundingClientRect = () => ({ top: 100, height: 400 } as DOMRect);
+    table.getBoundingClientRect = () => ({ top: -50, height: 400 } as DOMRect);
+    thead.getBoundingClientRect = () => ({ top: -50, height: 30 } as DOMRect);
+    fireEvent.scroll(scroll);
+    expect(scroll.dataset.mdnJsStickyHeaders).toBe('true');
+    expect(thead.style.transform).toBe('translateY(150px)');
 
     // Prev is disabled on first section, Next advances
     expect(screen.getByRole('button', { name: 'Prev Section' })).toBeDisabled();

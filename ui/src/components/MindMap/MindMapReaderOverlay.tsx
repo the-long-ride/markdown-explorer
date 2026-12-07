@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, type KeyboardEvent as ReactKeyboardEvent, t
 import { getMindMapTranslations } from '../../mindmap/mindmapTranslations';
 import type { DocumentMindMap, MindMapReaderPresentation } from '../../mindmap/types';
 import { useCssVars } from '../../utils/useCssVars';
+import { ChevronLeftIcon, ChevronRightIcon } from '../shared/icons';
 import { MindMapReaderContent } from './MindMapReaderContent';
 
 export type { MindMapReaderPresentation };
@@ -146,7 +147,8 @@ export function MindMapReaderOverlay({
             disabled={!prevSection}
             onClick={() => prevSection && onSelectSection(prevSection.id)}
           >
-            <span aria-hidden="true">← </span>{t.prevSection}
+            <ChevronLeftIcon size={13} aria-hidden="true" />
+            <span>{t.prevSection}</span>
           </button>
           <span className="mindmap-reader__progress">
             {activeIndex + 1} / {map.sections.length}
@@ -157,7 +159,8 @@ export function MindMapReaderOverlay({
             disabled={!nextSection}
             onClick={() => nextSection && onSelectSection(nextSection.id)}
           >
-            {t.nextSection}<span aria-hidden="true"> →</span>
+            <span>{t.nextSection}</span>
+            <ChevronRightIcon size={13} aria-hidden="true" />
           </button>
         </div>
 
@@ -174,7 +177,8 @@ export function MindMapReaderOverlay({
             className="mindmap-reader__btn mindmap-reader__btn--accent"
             onClick={() => onOpenInPage(activeSection.anchorId)}
           >
-            {t.openInPageView}<span aria-hidden="true"> →</span>
+            <span>{t.openInPageView}</span>
+            <ChevronRightIcon size={13} aria-hidden="true" />
           </button>
           <button
             type="button"

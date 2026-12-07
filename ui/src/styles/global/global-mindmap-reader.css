@@ -23,9 +23,9 @@
 }
 
 .mindmap-reader--spotlight {
-  width: min(740px, 100%);
-  height: min(86%, 880px);
-  max-height: min(86vh, 880px);
+  width: min(860px, 100%);
+  height: min(88%, 940px);
+  max-height: min(88vh, 940px);
   border-radius: var(--r-lg);
 }
 
@@ -77,8 +77,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 10px 14px;
+  gap: 6px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--bd-s);
   background: var(--bg-e);
 }
@@ -88,19 +88,25 @@
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  min-width: 0;
 }
 
 .mindmap-reader__progress {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--tx2);
-  padding: 0 4px;
+  padding: 0 2px;
+  white-space: nowrap;
 }
 
 .mindmap-reader__btn {
-  height: 28px;
-  padding: 0 10px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 7px;
   border-radius: var(--r-sm);
   border: 1px solid var(--bd-s);
   background: var(--bg-s);
@@ -108,7 +114,14 @@
   font: inherit;
   font-size: 12px;
   font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
+}
+
+.mindmap-reader__btn svg {
+  flex-shrink: 0;
+  display: block;
 }
 
 .mindmap-reader__btn:hover:not(:disabled) {
@@ -128,8 +141,8 @@
 }
 
 .mindmap-reader__close {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: var(--r-sm);
   border: 1px solid var(--bd);
   background: transparent;
