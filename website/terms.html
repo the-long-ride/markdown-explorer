@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Terms of Service - Markdown Explorer</title>
+    <title data-i18n="termsPageTitle">Terms of Service - Markdown Explorer</title>
     <meta
       name="description"
       content="Terms of Service for the Markdown Explorer website, VS Code extension, and desktop app."
@@ -93,6 +93,8 @@
           class="ctrl-btn"
           aria-label="Switch language"
           title="Switch language"
+          data-i18n-aria-label="langSwitchTitle"
+          data-i18n-title="langSwitchTitle"
         >
           <svg
             width="18"
@@ -116,7 +118,7 @@
           class="lang-menu"
           id="lang-menu"
           role="menu"
-          aria-label="Language selector"
+          aria-label="Language selector" data-i18n-aria-label="langMenuAria"
           hidden
         >
           <button role="menuitem" data-lang="en">English</button>
@@ -132,7 +134,7 @@
         <button
           id="theme-btn"
           class="ctrl-btn"
-          aria-label="Toggle colour theme"
+          aria-label="Toggle colour theme" data-i18n-aria-label="themeToggleTitle" data-i18n-title="themeToggleTitle"
           title="Toggle colour theme"
         >
           <svg
@@ -178,33 +180,33 @@
     <main id="main">
       <section class="legal-hero" aria-labelledby="terms-title">
         <p class="eyebrow">Markdown Explorer</p>
-        <h1 id="terms-title">Terms of Service</h1>
-        <p>
+        <h1 id="terms-title" data-i18n="termsTitle">Terms of Service</h1>
+        <p data-i18n="termsHeroIntro">
           These terms explain the basic rules for using the Markdown Explorer
           website, VS Code extension, desktop app, documentation, downloads, and
           related open-source project resources.
         </p>
-        <div class="legal-meta" aria-label="Terms dates">
-          <span>Effective date: June 3, 2026</span>
-          <span>Last updated: June 3, 2026</span>
+        <div class="legal-meta" aria-label="Terms dates" data-i18n-aria-label="termsMetaAria">
+          <span data-i18n="termsMetaEffective">Effective date: June 3, 2026</span>
+          <span data-i18n="termsMetaUpdated">Last updated: June 3, 2026</span>
         </div>
       </section>
 
       <div class="legal-layout">
-        <nav class="legal-toc" aria-label="Terms sections">
-          <a href="#acceptance">Acceptance</a>
-          <a href="#license">License</a>
-          <a href="#use">Use</a>
-          <a href="#content">Your Content</a>
-          <a href="#privacy">Privacy</a>
-          <a href="#services">External Services</a>
-          <a href="#warranty">Warranty</a>
+        <nav class="legal-toc" aria-label="Terms sections" data-i18n-aria-label="termsTocAria">
+          <a href="#acceptance" data-i18n="termsTocAcceptance">Acceptance</a>
+          <a href="#license" data-i18n="termsTocLicense">License</a>
+          <a href="#use" data-i18n="termsTocUse">Use</a>
+          <a href="#content" data-i18n="termsTocContent">Your Content</a>
+          <a href="#privacy" data-i18n="termsTocPrivacy">Privacy</a>
+          <a href="#services" data-i18n="termsTocServices">External Services</a>
+          <a href="#warranty" data-i18n="termsTocWarranty">Warranty</a>
         </nav>
 
         <article class="legal-document">
           <section class="legal-section" id="acceptance">
-            <h2>Acceptance</h2>
-            <p>
+            <h2 data-i18n="termsAcceptanceTitle">Acceptance</h2>
+            <p data-i18n="termsAcceptanceP1">
               By accessing the website or using Markdown Explorer, you agree to
               these terms. If you do not agree, do not use the website,
               extension, desktop app, or related downloads.
@@ -212,14 +214,14 @@
           </section>
 
           <section class="legal-section" id="license">
-            <h2>Open-Source License</h2>
-            <p>
+            <h2 data-i18n="termsLicenseTitle">Open-Source License</h2>
+            <p data-i18n="termsLicenseP1">
               Markdown Explorer is provided as open-source software under the
               MIT License. The license terms in the repository control your
               rights to copy, modify, distribute, and use the software source
               code.
             </p>
-            <p>
+            <p data-i18n="termsLicenseP2">
               These terms apply to use of the public website, project resources,
               downloads, and packaged application experience. If these terms and
               the MIT License conflict about source-code rights, the MIT License
@@ -228,18 +230,18 @@
           </section>
 
           <section class="legal-section" id="use">
-            <h2>Acceptable Use</h2>
+            <h2 data-i18n="termsUseTitle">Acceptable Use</h2>
             <ul class="legal-list">
-              <li>Use Markdown Explorer only in ways allowed by law.</li>
-              <li>
+              <li data-i18n="termsUseItem1">Use Markdown Explorer only in ways allowed by law.</li>
+              <li data-i18n="termsUseItem2">
                 Do not try to disrupt the website, project infrastructure,
                 GitHub listings, marketplaces, or other users.
               </li>
-              <li>
+              <li data-i18n="termsUseItem3">
                 Do not misrepresent your relationship with Markdown Explorer or
                 the project maintainers.
               </li>
-              <li>
+              <li data-i18n="termsUseItem4">
                 Do not use the project name, branding, or assets in a way that
                 falsely suggests endorsement.
               </li>
@@ -247,14 +249,14 @@
           </section>
 
           <section class="legal-section" id="content">
-            <h2>Your Content and Files</h2>
-            <p>
+            <h2 data-i18n="termsContentTitle">Your Content and Files</h2>
+            <p data-i18n="termsContentP1">
               You keep ownership of the Markdown files, folders, notes, images,
               videos, and other content that you open with Markdown Explorer.
               The app reads content you choose so it can render, search, and
               navigate your local workspace.
             </p>
-            <p>
+            <p data-i18n="termsContentP2">
               You are responsible for the files you open, the links you follow,
               and any content you publish through GitHub issues, pull requests,
               discussions, or other third-party services.
@@ -262,8 +264,8 @@
           </section>
 
           <section class="legal-section" id="privacy">
-            <h2>Privacy</h2>
-            <p>
+            <h2 data-i18n="termsPrivacyTitle">Privacy</h2>
+            <p data-i18n-html="termsPrivacyP1">
               Our
               <a href="privacy.html">Privacy Policy</a>
               explains how the website, extension, and desktop app handle local
@@ -273,13 +275,13 @@
           </section>
 
           <section class="legal-section" id="services">
-            <h2>Downloads and External Services</h2>
-            <p>
+            <h2 data-i18n="termsServicesTitle">Downloads and External Services</h2>
+            <p data-i18n="termsServicesP1">
               The website links to GitHub, GitHub Releases, Visual Studio
               Marketplace, Open VSX, and other third-party services. Those
               services are controlled by their own terms and policies.
             </p>
-            <p>
+            <p data-i18n="termsServicesP2">
               Release files, marketplace listings, and download counts may
               change over time. We may update, remove, or replace downloads and
               documentation without notice.
@@ -287,8 +289,8 @@
           </section>
 
           <section class="legal-section" id="warranty">
-            <h2>No Warranty</h2>
-            <p>
+            <h2 data-i18n="termsWarrantyTitle">No Warranty</h2>
+            <p data-i18n="termsWarrantyP1">
               Markdown Explorer is provided "as is" and "as available" without
               warranties of any kind. We do not promise that the website,
               extension, desktop app, releases, or documentation will be
@@ -298,8 +300,8 @@
           </section>
 
           <section class="legal-section" id="liability">
-            <h2>Limitation of Liability</h2>
-            <p>
+            <h2 data-i18n="termsLiabilityTitle">Limitation of Liability</h2>
+            <p data-i18n="termsLiabilityP1">
               To the fullest extent permitted by law, the project maintainers
               will not be liable for indirect, incidental, special,
               consequential, or punitive damages, or for loss of data, profits,
@@ -309,8 +311,8 @@
           </section>
 
           <section class="legal-section" id="changes">
-            <h2>Changes to These Terms</h2>
-            <p>
+            <h2 data-i18n="termsChangesTitle">Changes to These Terms</h2>
+            <p data-i18n="termsChangesP1">
               We may update these terms as the website, app, or project changes.
               The updated version will be posted on this page with a new last
               updated date. Continued use after an update means you accept the
@@ -319,8 +321,8 @@
           </section>
 
           <section class="legal-section" id="contact">
-            <h2>Contact</h2>
-            <p>
+            <h2 data-i18n="termsContactTitle">Contact</h2>
+            <p data-i18n-html="termsContactP1">
               For questions about these terms, open an issue in the
               <a
                 href="https://github.com/the-long-ride/markdown-explorer/issues"
@@ -362,8 +364,23 @@
     </footer>
 
     <script src="i18n/en.js" defer></script>
+    <script src="i18n/en-pages.js" defer></script>
     <script src="i18n/vi.js" defer></script>
+    <script src="i18n/vi-pages.js" defer></script>
+    <script src="i18n/fr.js" defer></script>
+    <script src="i18n/fr-pages.js" defer></script>
+    <script src="i18n/es.js" defer></script>
+    <script src="i18n/es-pages.js" defer></script>
+    <script src="i18n/zh.js" defer></script>
+    <script src="i18n/zh-pages.js" defer></script>
+    <script src="i18n/no.js" defer></script>
+    <script src="i18n/no-pages.js" defer></script>
+    <script src="i18n/ja.js" defer></script>
+    <script src="i18n/ja-pages.js" defer></script>
+    <script src="i18n/ko.js" defer></script>
+    <script src="i18n/ko-pages.js" defer></script>
     <script src="i18n/ru.js" defer></script>
+    <script src="i18n/ru-pages.js" defer></script>
     <script src="site-download-helpers.js" defer></script>
     <script src="site-download-rendering.js" defer></script>
    <script src="site-release-api.js" defer></script>

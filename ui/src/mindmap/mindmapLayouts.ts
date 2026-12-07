@@ -10,11 +10,14 @@ import type {
   PositionedMindMapNode,
 } from './types';
 
-const ROOT_SIZE = { width: 280, height: 120 };
-const SECTION_SIZE = { width: 270, height: 136 };
-const LEAF_SIZE = { width: 230, height: 92 };
-const GAP_Y = 32;
-const LEAF_GAP_Y = 20;
+const ROOT_SIZE = { width: 280, height: 164 };
+const SECTION_SIZE = { width: 270, height: 176 };
+const LEAF_SIZE = { width: 270, height: 140 };
+const GAP_Y = 36;
+const LEAF_GAP_Y = 28;
+const LEAF_GAP_X = 80;
+const ROOT_EDGE_TRUNK_GAP = 40;
+const ROOT_EDGE_BUS_GAP = 20;
 
 function applyOffset(
   node: PositionedMindMapNode,
@@ -88,6 +91,37 @@ function buildEdge(
   };
 }
 
+function buildRootLeafEdge(
+  id: string,
+  root: PositionedMindMapNode,
+  to: PositionedMindMapNode,
+  kind: MindMapEdge['kind'],
+  busY: number,
+  label?: string,
+): MindMapEdge {
+  const x1 = root.x + root.width;
+  const y1 = root.y + root.height / 2;
+  const x2 = to.x;
+  const y2 = to.y + to.height / 2;
+  const trunkX = x1 + ROOT_EDGE_TRUNK_GAP;
+  const laneX = x2 - LEAF_GAP_X / 2;
+
+  return {
+    id,
+    fromId: root.id,
+    toId: to.id,
+    kind,
+    label,
+    x1,
+    y1,
+    x2,
+    y2,
+    path: `M ${Math.round(x1)} ${Math.round(y1)} H ${Math.round(trunkX)} V ${Math.round(busY)} H ${Math.round(laneX)} V ${Math.round(y2)} H ${Math.round(x2)}`,
+    labelX: Math.round(laneX),
+    labelY: Math.round(y2),
+  };
+}
+
 function computeMindMapTreeNodes(map: DocumentMindMap, leaves: readonly MindMapLeafNode[]): PositionedMindMapNode[] {
   const nodes: PositionedMindMapNode[] = [];
   const attachedBySection = new Map<string, MindMapLeafNode[]>();
@@ -126,11 +160,22 @@ function computeMindMapTreeNodes(map: DocumentMindMap, leaves: readonly MindMapL
   }
 
   const rootLeafX = map.sections.length > 0 ? 780 : 420;
-  let rootLeafY = map.sections.length > 0 ? cursorY + 12 : 60;
-  for (const leaf of rootLeaves) {
-    leafNodes.push({ id: leaf.id, kind: 'leaf', x: rootLeafX, y: Math.round(rootLeafY), ...LEAF_SIZE, title: leaf.title, leaf });
-    rootLeafY += LEAF_SIZE.height + LEAF_GAP_Y;
-  }
+  const rootLeafY = map.sections.length > 0 ? cursorY + 12 : 60;
+  const rootLeafCols = rootLeaves.length > 8 ? 3 : rootLeaves.length > 4 ? 2 : 1;
+  const rootLeafRows = Math.max(1, Math.ceil(rootLeaves.length / rootLeafCols));
+  rootLeaves.forEach((leaf, index) => {
+    const col = Math.floor(index / rootLeafRows);
+    const row = index % rootLeafRows;
+    leafNodes.push({
+      id: leaf.id,
+      kind: 'leaf',
+      x: rootLeafX + col * (LEAF_SIZE.width + LEAF_GAP_X),
+      y: Math.round(rootLeafY + row * (LEAF_SIZE.height + LEAF_GAP_Y)),
+      ...LEAF_SIZE,
+      title: leaf.title,
+      leaf,
+    });
+  });
 
   const allTargets = [...sectionNodes, ...leafNodes];
   const minTargetY = allTargets.length > 0 ? Math.min(...allTargets.map((n) => n.y)) : 80;
@@ -169,7 +214,7 @@ function computeRadialNodes(map: DocumentMindMap, leaves: readonly MindMapLeafNo
     const angB = b.fromSectionId ? (secAngles.get(b.fromSectionId) ?? 99) : 99;
     return angA - angB || a.id.localeCompare(b.id);
   });
-  const leafRadius = Math.max(secRadius + 320, Math.ceil((Math.max(1, sortedLeaves.length) * 265) / (Math.PI * 2)));
+  const leafRadius = Math.max(secRadius + 360, Math.ceil((Math.max(1, sortedLeaves.length) * 330) / (Math.PI * 2)));
   sortedLeaves.forEach((leaf, index) => {
     const angle = (Math.PI * 2 * index) / Math.max(1, sortedLeaves.length) - Math.PI / 2;
     nodes.push({
@@ -221,8 +266,8 @@ function computeFramesLayout(map: DocumentMindMap, leaves: readonly MindMapLeafN
     return {
       id: leaf.id,
       kind: 'leaf',
-      x: leafStartX + col * (LEAF_SIZE.width + 24),
-      y: 110 + row * (LEAF_SIZE.height + 20),
+      x: leafStartX + col * (LEAF_SIZE.width + 32),
+      y: 110 + row * (LEAF_SIZE.height + 28),
       ...LEAF_SIZE,
       title: leaf.title,
       leaf,
@@ -281,13 +326,24 @@ export function computeMindMapLayout(
   const nodeMap = new Map(nodes.map((node) => [node.id, node]));
   const rootNode = nodeMap.get('root')!;
   const edges: MindMapEdge[] = [];
+  const targetNodes = nodes.filter((node) => node.kind !== 'root');
+  const edgeBusY = Math.min(...targetNodes.map((node) => node.y)) - ROOT_EDGE_BUS_GAP;
+  const rootLeafCount = nodes.filter(
+    (node) => node.kind === 'leaf' && node.leaf && !(node.leaf.fromSectionId && nodeMap.has(node.leaf.fromSectionId)),
+  ).length;
 
   for (const node of nodes) {
     if (node.kind === 'section') {
       edges.push(buildEdge(`edge:root->${node.id}`, rootNode, node, 'section'));
     } else if (node.kind === 'leaf' && node.leaf) {
       const parent = (node.leaf.fromSectionId && nodeMap.get(node.leaf.fromSectionId)) || rootNode;
-      edges.push(buildEdge(`edge:${parent.id}->${node.id}`, parent, node, node.leaf.kind, node.leaf.badge));
+      const routeAroundColumns =
+        preset === 'mindmap' && parent.id === rootNode.id && (rootLeafCount > 1 || map.sections.length > 0);
+      edges.push(
+        routeAroundColumns
+          ? buildRootLeafEdge(`edge:${parent.id}->${node.id}`, parent, node, node.leaf.kind, edgeBusY, node.leaf.badge)
+          : buildEdge(`edge:${parent.id}->${node.id}`, parent, node, node.leaf.kind, node.leaf.badge),
+      );
     }
   }
 

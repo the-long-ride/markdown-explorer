@@ -3,39 +3,37 @@
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  box-sizing: border-box;
-  height: var(--shell-action-size, 28px);
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--r-md);
-  border: 1px solid var(--bd-s);
-  background: var(--bg-s);
+  gap: 4px;
 }
 
 .mindmap-mode-switch__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 100%;
+  width: var(--shell-action-size, 28px);
+  height: var(--shell-action-size, 28px);
   padding: 0;
-  border: none;
-  border-radius: var(--r-sm);
-  background: transparent;
+  border: 1px solid var(--bd-s);
+  border-radius: var(--r);
+  background: var(--bg-e);
   color: var(--tx2);
   font: inherit;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 140ms ease, color 140ms ease;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
-.mindmap-mode-switch__btn:hover:not(:disabled) {
+.mindmap-mode-switch__btn:hover:not(:disabled),
+.mindmap-mode-switch__btn:focus-visible:not(:disabled) {
+  border-color: var(--bd-x);
   background: var(--bg-h);
   color: var(--tx);
 }
 
 .mindmap-mode-switch__btn.is-active {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--bd));
+  background: var(--accent-dim);
   color: var(--accent-text);
 }
 
@@ -153,7 +151,9 @@
   left: 0;
   top: 0;
   width: var(--mm-w, 270px);
-  min-height: var(--mm-h, 120px);
+  height: var(--mm-h, 120px);
+  box-sizing: border-box;
+  overflow: hidden;
   transform: translate3d(var(--mm-x, 0px), var(--mm-y, 0px), 0);
   display: flex;
   flex-direction: column;
@@ -183,16 +183,22 @@
   border-color: color-mix(in srgb, var(--accent) 45%, var(--bd-x));
 }
 
+.mindmap-card--leaf {
+  gap: 4px;
+  padding: 10px 12px;
+  border-top-width: 2px;
+}
+
 .mindmap-card--linked {
-  border-left: 3px solid var(--chart-4);
+  border-top-color: var(--chart-4);
 }
 
 .mindmap-card--related {
-  border-left: 3px solid var(--chart-2);
+  border-top-color: var(--chart-2);
 }
 
 .mindmap-card--sibling {
-  border-left: 3px solid var(--tx3);
+  border-top-color: var(--tx3);
 }
 
 .mindmap-card__header {
@@ -230,6 +236,10 @@
 }
 
 .mindmap-card__title {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   font-size: 14px;
   font-weight: 650;
   color: var(--tx);
@@ -247,7 +257,29 @@
   -webkit-box-orient: vertical;
 }
 
+.mindmap-card__meta {
+  -webkit-line-clamp: 1;
+}
+
+.mindmap-card--section .mindmap-card__summary {
+  -webkit-line-clamp: 1;
+}
+
+.mindmap-card__chips {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.mindmap-card__chip {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .mindmap-card__actions {
+  flex-shrink: 0;
   margin-top: auto;
   padding-top: 4px;
 }

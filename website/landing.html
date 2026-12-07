@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>
+    <title data-i18n="landingPageTitle">
       Markdown Explorer — Best Free, Open-Source Markdown Viewer & Editor
     </title>
     <meta
@@ -237,6 +237,7 @@
           id="lang-menu"
           role="menu"
           aria-label="Language selector"
+          data-i18n-aria-label="langMenuAria"
           hidden
         >
           <button role="menuitem" data-lang="en">🇬🇧 English</button>
@@ -378,9 +379,9 @@
                   aria-pressed="true"
                   data-hero-mode="workspace"
                   data-hero-feature="workspace"
-                  data-hero-caption="Open a folder. Search everything. Jump to the exact answer."
+                  data-hero-caption="Open a folder. Search everything. Jump to the exact answer." data-hero-caption-key="heroCaptionWorkspace"
                 >
-                  <span>01</span> Workspace
+                  <span>01</span> <span data-i18n="heroModeWorkspace">Workspace</span>
                 </button>
                 <button
                   type="button"
@@ -388,9 +389,9 @@
                   aria-pressed="false"
                   data-hero-mode="split"
                   data-hero-feature="split-editor"
-                  data-hero-caption="Edit raw Markdown side by side with synchronized live preview."
+                  data-hero-caption="Edit raw Markdown side by side with synchronized live preview." data-hero-caption-key="heroCaptionSplit"
                 >
-                  <span>02</span> Split View
+                  <span>02</span> <span data-i18n="heroModeSplit">Split View</span>
                 </button>
                 <button
                   type="button"
@@ -398,9 +399,9 @@
                   aria-pressed="false"
                   data-hero-mode="charts"
                   data-hero-feature="tables-charts"
-                  data-hero-caption="Filter Markdown and CSV tables and turn numeric columns into charts."
+                  data-hero-caption="Filter Markdown and CSV tables and turn numeric columns into charts." data-hero-caption-key="heroCaptionCharts"
                 >
-                  <span>03</span> Data &amp; Charts
+                  <span>03</span> <span data-i18n="heroModeCharts">Data &amp; Charts</span>
                 </button>
               </div>
               <span class="hero-mode-version" data-version-text>v1.7.2</span>
@@ -1182,14 +1183,23 @@
     </footer>
 
     <script src="i18n/en.js" defer></script>
+    <script src="i18n/en-pages.js" defer></script>
     <script src="i18n/vi.js" defer></script>
+    <script src="i18n/vi-pages.js" defer></script>
     <script src="i18n/fr.js" defer></script>
+    <script src="i18n/fr-pages.js" defer></script>
     <script src="i18n/es.js" defer></script>
+    <script src="i18n/es-pages.js" defer></script>
     <script src="i18n/zh.js" defer></script>
+    <script src="i18n/zh-pages.js" defer></script>
     <script src="i18n/no.js" defer></script>
+    <script src="i18n/no-pages.js" defer></script>
     <script src="i18n/ja.js" defer></script>
+    <script src="i18n/ja-pages.js" defer></script>
     <script src="i18n/ko.js" defer></script>
+    <script src="i18n/ko-pages.js" defer></script>
     <script src="i18n/ru.js" defer></script>
+    <script src="i18n/ru-pages.js" defer></script>
     <script src="site-download-helpers.js" defer></script>
     <script src="site-download-rendering.js" defer></script>
     <script src="site-release-api.js" defer></script>

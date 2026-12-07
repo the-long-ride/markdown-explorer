@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { describe, expect, test } from 'vitest';
 
 const repoRoot = path.resolve(__dirname, '../..');
@@ -75,6 +76,49 @@ describe('website homepage positioning', () => {
 
     expect(i18n).toContain('window.LANGS.en');
     expect(i18n).toContain('...window.LANGS.en');
+  });
+
+  test('loads complete page translations for every supported website language', () => {
+    const languages = ['en', 'vi', 'fr', 'es', 'zh', 'no', 'ja', 'ko', 'ru'];
+    const loadDictionaries = (files: string[]) => {
+      const sandbox = { window: { LANGS: {} as Record<string, Record<string, string>> } };
+      vm.createContext(sandbox);
+      for (const file of files) vm.runInNewContext(read(file), sandbox);
+      return sandbox.window.LANGS;
+    };
+    const english = loadDictionaries(['website/i18n/en.js', 'website/i18n/en-pages.js']).en;
+
+    for (const lang of languages) {
+      const dictionaries = loadDictionaries([
+        `website/i18n/${lang}.js`,
+        `website/i18n/${lang}-pages.js`,
+      ]);
+      const localized = dictionaries[lang];
+      expect(localized, `${lang} website dictionary must exist`).toBeDefined();
+      for (const key of Object.keys(english)) {
+        expect(localized[key], `${lang} is missing website key ${key}`).toBeTypeOf('string');
+        expect(localized[key].trim(), `${lang}.${key} must not be empty`).not.toBe('');
+      }
+    }
+  });
+
+  test('every localized website page loads base and page-extension dictionaries', () => {
+    const languages = ['en', 'vi', 'fr', 'es', 'zh', 'no', 'ja', 'ko', 'ru'];
+    for (const page of ['website/landing.html', 'website/privacy.html', 'website/terms.html', 'website/features/index.html']) {
+      const html = read(page);
+      for (const lang of languages) {
+        const baseScript = `i18n/${lang}.js`;
+        const pagesScript = `i18n/${lang}-pages.js`;
+        expect(html, `${page} must load ${baseScript}`).toContain(baseScript);
+        expect(html, `${page} must load ${pagesScript}`).toContain(pagesScript);
+        expect(html.indexOf(baseScript), `${page} must load ${lang}.js before ${lang}-pages.js`).toBeLessThan(html.indexOf(pagesScript));
+      }
+      expect(html.indexOf('i18n/ru-pages.js'), `${page} must load locale dictionaries before i18n.js`).toBeLessThan(html.indexOf('i18n.js"'));
+    }
+    const featuresHtml = read('website/features/index.html');
+    expect(featuresHtml).toContain('document.documentElement.lang = lang');
+    expect(featuresHtml).toContain('data-i18n-title="featuresPageTitle"');
+    expect(featuresHtml).toContain('document.querySelectorAll("[data-i18n-title]")');
   });
 
   test('includes responsive styles for the product preview and proof row', () => {

@@ -14,6 +14,20 @@ function isPatchedJsYamlVersion(version) {
   return major > 4 || (major === 4 && (minor > 3 || (minor === 3 && patch >= 0)));
 }
 
+function compareVersions(left, right) {
+  const leftParts = left.split('.').map(Number);
+  const rightParts = right.split('.').map(Number);
+  for (let index = 0; index < 3; index += 1) {
+    if (leftParts[index] !== rightParts[index]) return leftParts[index] - rightParts[index];
+  }
+  return 0;
+}
+
+function lockfileVersions(lock, packageName) {
+  const escapedName = packageName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return [...lock.matchAll(new RegExp(`^\\s*${escapedName}@(\\d+\\.\\d+\\.\\d+):`, 'gm'))].map((match) => match[1]);
+}
+
 test('left and right arrow shortcuts use glyph labels', async () => {
   const source = await read('ui/src/utils/shortcuts.ts');
   assert.match(source, /arrowleft:\s*['"]←['"]/i);
@@ -109,16 +123,30 @@ test('reported vulnerable transitive dependencies are overridden from the pnpm w
   ]);
 
   assert.doesNotMatch(manifest, /"pnpm"\s*:\s*\{[\s\S]*?"overrides"/);
-  assert.match(workspace, /overrides:[\s\S]*dompurify:\s*3\.4\.17/);
+  assert.match(workspace, /overrides:[\s\S]*dompurify:\s*3\.5\.1/);
   assert.match(workspace, /overrides:[\s\S]*js-yaml:\s*\^4\.3\.2/);
   assert.match(workspace, /overrides:[\s\S]*fast-uri:\s*\^?3\.1\.9/);
   assert.match(workspace, /overrides:[\s\S]*fast-xml-parser:\s*\^?5\.12\.0/);
+  assert.match(workspace, /overrides:[\s\S]*minimatch@>=7\.0\.0:\s*\^11\.0\.10/);
+  assert.match(workspace, /overrides:[\s\S]*rimraf@<3:\s*\^6\.1\.4/);
+  assert.match(workspace, /overrides:[\s\S]*'@electron\/asar':\s*\^4\.3\.4/);
+  assert.match(workspace, /patchedDependencies:[\s\S]*temp@0\.9\.4:\s*patches\/temp@0\.9\.4\.patch/);
 
   assert.match(lock, /^overrides:\s*$/m);
-  assert.match(lock, /dompurify:\s*3\.4\.17/);
+  assert.match(lock, /dompurify:\s*3\.5\.1/);
   assert.match(lock, /fast-uri:\s*\^?3\.1\.9/);
   assert.match(lock, /fast-xml-parser:\s*\^?5\.12\.0/);
-  assert.match(lock, /dompurify@3\.4\.17/);
+  const dompurifyVersions = lockfileVersions(lock, 'dompurify');
+  assert.ok(dompurifyVersions.length > 0, 'lockfile must contain a resolved dompurify package');
+  assert.ok(dompurifyVersions.every((version) => compareVersions(version, '3.5.0') >= 0), `all resolved dompurify versions must be patched: ${dompurifyVersions.join(', ')}`);
+  const minimatch11Versions = lockfileVersions(lock, 'minimatch').filter((version) => version.startsWith('11.'));
+  assert.ok(minimatch11Versions.length > 0, 'lockfile must contain a resolved minimatch 11 package');
+  assert.ok(minimatch11Versions.every((version) => compareVersions(version, '11.0.10') >= 0), `all resolved minimatch 11 versions must be patched: ${minimatch11Versions.join(', ')}`);
+  const globVersions = lockfileVersions(lock, 'glob');
+  assert.ok(globVersions.every((version) => compareVersions(version, '14.0.6') >= 0), `all resolved glob versions must be patched: ${globVersions.join(', ')}`);
+  assert.match(lock, /@electron\/asar@4\.3\.4/);
+  assert.match(lock, /rimraf@6\.1\.4/);
+  assert.match(lock, /temp@0\.9\.4\(patch_hash=/);
   const jsYamlVersions = [...lock.matchAll(/^\s*js-yaml@(\d+\.\d+\.\d+):/gm)].map((match) => match[1]);
   assert.ok(jsYamlVersions.length > 0, 'lockfile must contain a resolved js-yaml package');
   assert.ok(jsYamlVersions.every(isPatchedJsYamlVersion), `all resolved js-yaml versions must be patched: ${jsYamlVersions.join(', ')}`);

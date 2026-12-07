@@ -8,7 +8,8 @@ packages:
 overrides:
   '@types/vscode': 1.85.0
   brace-expansion: ^5.0.12
-  dompurify: 3.4.17
+  dompurify: 3.5.1
+  '@electron/asar': ^4.3.4
   http-cache-semantics@<4.3.0: ^4.3.0
   markdown-it@<14.3.3: ^14.3.3
   katex@<0.18.2: 0.18.2
@@ -25,7 +26,8 @@ overrides:
   '@azure/msal-node@<7.1.0': ^7.1.0
   qs@<=6.16.0: ^6.16.1
   glob@>=9.0.0 <=14.0.1: ^14.0.2
-  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  minimatch@>=7.0.0: ^11.0.10
+  rimraf@<3: ^6.1.4
   'cross-spawn@>=7.0.0 <7.1.0': 7.1.2
   'tar@<8.0.4': 8.0.4
 
@@ -51,3 +53,4 @@ minimumReleaseAgeExclude:
 
 patchedDependencies:
   node-gyp@12.4.0: patches/node-gyp@12.4.0.patch
+  temp@0.9.4: patches/temp@0.9.4.patch

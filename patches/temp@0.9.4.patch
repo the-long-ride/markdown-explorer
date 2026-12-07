@@ -1,0 +1,22 @@
+diff --git a/lib/temp.js b/lib/temp.js
+index 106e6496219da5171a6c9542043e8373ea56e17c..a5fbfdcea91877e6c03f93eb013dd9b0d6dd50e8 100644
+--- a/lib/temp.js
++++ b/lib/temp.js
+@@ -3,7 +3,16 @@ let path = require('path');
+ let cnst = require('constants');
+ 
+ let os         = require('os');
+-let rimraf     = require('rimraf');
++let rimraf = (target, options, callback) => {
++  if (typeof options === 'function') {
++    callback = options;
++  }
++  fs.promises.rm(target, { recursive: true, force: true, maxRetries: 6 })
++    .then(() => callback(null), callback);
++};
++rimraf.sync = (target) => {
++  fs.rmSync(target, { recursive: true, force: true, maxRetries: 6 });
++};
+ let mkdirp     = require('mkdirp');
+ let osTmpdir   = require('os').tmpdir();
+ 

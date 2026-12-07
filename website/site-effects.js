@@ -80,7 +80,12 @@
       if (heroStudioPill) heroStudioPill.setAttribute("href", `features/?feature=${encodeURIComponent(feature)}`);
       if (heroPreviewImg && nextSrc && heroPreviewImg.src !== nextSrc) heroPreviewImg.src = nextSrc;
       if (heroPreviewImg && nextAlt) heroPreviewImg.alt = nextAlt;
-      if (heroPreviewCaption && nextCaption) heroPreviewCaption.textContent = nextCaption;
+      if (heroPreviewCaption && nextCaption) {
+        const captionKey = btn.getAttribute("data-hero-caption-key");
+        const lang = localStorage.getItem("mde-site-lang") || "en";
+        const dict = window.MdeI18n ? window.MdeI18n.get(lang) : {};
+        heroPreviewCaption.textContent = (captionKey && dict[captionKey]) || nextCaption;
+      }
       if (heroPreviewCard) { heroPreviewCard.classList.remove("is-switching"); void heroPreviewCard.offsetWidth; heroPreviewCard.classList.add("is-switching"); }
     }));
   }

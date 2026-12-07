@@ -1,7 +1,21 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { seedDemoState } from './helpers/seedDemoState';
 
 const DEMO_APP_URL = '/markdown-explorer/app/?mode=test';
+
+async function expectNoCardOverlaps(page: Page): Promise<void> {
+  const boxes = await page.locator('.mindmap-card').evaluateAll((cards) => cards.map((card) => {
+    const rect = card.getBoundingClientRect();
+    return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom };
+  }));
+  for (let i = 0; i < boxes.length; i += 1) {
+    for (let j = i + 1; j < boxes.length; j += 1) {
+      const a = boxes[i];
+      const b = boxes[j];
+      expect(a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top).toBe(false);
+    }
+  }
+}
 
 test.describe('Track C: AFFiNE Mind Map / Graph Cards + A+C Expand-to-Read (ER-6, ER-7, ER-8)', () => {
   test('Desktop: Page View <-> Graph Cards, Layouts, Filters, Spotlight & Dock-to-Side Reader, Open in Page View, and Leaf Back-to-Graph', async ({ browser }) => {
@@ -23,6 +37,13 @@ test.describe('Track C: AFFiNE Mind Map / Graph Cards + A+C Expand-to-Read (ER-6
     await expect(page.locator('.mindmap-canvas')).toBeVisible();
     await expect(page.locator('.mindmap-card--root')).toBeVisible();
     await expect(page.locator('.mindmap-minimap')).toBeVisible();
+
+    await expectNoCardOverlaps(page);
+
+    for (const label of ['Expand to Read', 'Read Page', 'Pivot Graph']) {
+      await page.getByRole('button', { name: label, exact: true }).first().hover();
+      await expect(page.locator('.tooltip-portal')).toHaveText(label);
+    }
 
     // Switch layouts (Radial, Frames, Mind Map) and toggle a filter
     await page.locator('.mindmap-hud').getByRole('button', { name: 'Radial', exact: true }).click();
@@ -92,6 +113,7 @@ test.describe('Track C: AFFiNE Mind Map / Graph Cards + A+C Expand-to-Read (ER-6
     await page.locator('[data-help-id="dock-mode"]').click();
     await page.locator('[data-help-id="mode-graph"]').click();
     await expect(page.locator('.mindmap-canvas')).toBeVisible();
+    await expectNoCardOverlaps(page);
 
     // Tap a section card -> Spotlight opens cleanly at mobile size
     const section = page.locator('.mindmap-card--section').first();
