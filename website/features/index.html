@@ -68,6 +68,7 @@
         class="features-studio-iframe"
         src="../app/features/"
         title="Markdown Explorer Live Component Demo Studio"
+        data-i18n-title="featuresPageTitle"
         loading="eager"
       ></iframe>
       <noscript>
@@ -87,21 +88,34 @@
     <script src="../i18n/en.js" defer></script>
     <script src="../i18n/en-pages.js" defer></script>
     <script src="../i18n/vi.js" defer></script>
+    <script src="../i18n/vi-pages.js" defer></script>
     <script src="../i18n/fr.js" defer></script>
+    <script src="../i18n/fr-pages.js" defer></script>
     <script src="../i18n/es.js" defer></script>
+    <script src="../i18n/es-pages.js" defer></script>
     <script src="../i18n/zh.js" defer></script>
+    <script src="../i18n/zh-pages.js" defer></script>
     <script src="../i18n/no.js" defer></script>
+    <script src="../i18n/no-pages.js" defer></script>
     <script src="../i18n/ja.js" defer></script>
+    <script src="../i18n/ja-pages.js" defer></script>
     <script src="../i18n/ko.js" defer></script>
+    <script src="../i18n/ko-pages.js" defer></script>
     <script src="../i18n/ru.js" defer></script>
+    <script src="../i18n/ru-pages.js" defer></script>
     <script src="../i18n.js" defer></script>
     <script>
       document.addEventListener("DOMContentLoaded", function () {
         var lang = localStorage.getItem("mde-site-lang") || "en";
+        document.documentElement.lang = lang;
         var t = window.MdeI18n ? window.MdeI18n.get(lang) : {};
         document.querySelectorAll("[data-i18n]").forEach(function (el) {
           var key = el.getAttribute("data-i18n");
           if (t[key] !== undefined) el.textContent = t[key];
+        });
+        document.querySelectorAll("[data-i18n-title]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n-title");
+          if (t[key] !== undefined) el.setAttribute("title", t[key]);
         });
       });
     </script>

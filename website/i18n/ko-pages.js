@@ -1,0 +1,278 @@
+window.LANGS = window.LANGS || {};
+window.LANGS.ko = window.LANGS.ko || {};
+Object.assign(window.LANGS.ko, {
+    navGithub: "GitHub",
+    heroProductLabel: "최고의 무료 오픈소스 Markdown 뷰어 및 편집기",
+    heroCopy:
+      "최고의 무료 오픈소스 Markdown 뷰어이자 편집기입니다. 폴더, 노트, 문서를 검색하고 나란히 편집하며 편하게 읽을 수 있는 빠르고 비공개적인 작업 영역으로 바꿔 보세요.",
+    capDesc: "Markdown Explorer는 로컬 Markdown과 문서 폴더를 대화형 검색 가능 문서 앱으로 바꿔 줍니다.",
+    latestStoresKicker: "작업 영역 기록",
+    latestStoresTitle: "최근 작업 영역 다시 열기",
+    latestStoresBody: "저장된 폴더를 관리하고 최근 작업 영역 위치로 돌아가세요. Windows, macOS, Linux에서 Markdown Explorer를 실행할 수 있습니다.",
+    latestSplitKicker: "분할 보기",
+    latestSplitTitle: "나란히 편집하고 미리 보기",
+    latestSplitBody: "두 문서를 독립적인 활성 모드, 스크롤 동기화, 실시간 렌더링 미리보기 업데이트와 함께 나란히 열 수 있습니다.",
+    latestEditKicker: "로컬 Markdown 편집",
+    latestEditTitle: "리더를 떠나지 않고 편집",
+    latestEditBody: "쓰기 가능한 Markdown 문서를 렌더링, 인라인 편집, 일반 모드 사이에서 전환하고 리비전 보호 저장과 충돌 처리를 사용하세요.",
+    latestExportKicker: "내보내기 센터",
+    latestExportTitle: "HTML, ZIP, 하이브리드 PDF로 내보내기",
+    latestExportBody: "개별 문서나 전체 작업 영역을 독립 실행형 오프라인 HTML, 정적 사이트 ZIP 아카이브 또는 검색 가능한 하이브리드 PDF로 묶을 수 있습니다.",
+    latestScopeKicker: "범위 보기",
+    latestScopeTitle: "심층 모달 탐색",
+    latestScopeBody: "편집 위치를 잃지 않으면서 10단계 기록 스택과 breadcrumb 경로가 있는 격리된 미리보기 모달에서 연결된 문서를 살펴보세요.",
+    latestGitKicker: "Git 기록",
+    latestGitTitle: "로컬 Git 기록과 Myers 라인 diff",
+    latestGitBody: "저장소 커밋 그래프를 탐색하고 과거 스냅샷을 읽기 전용으로 확인하며, 콘텐츠 업로드 없이 빠른 소스 또는 렌더링 diff 보기로 리비전을 비교하세요.",
+    latestInsightsKicker: "작업 영역 인사이트",
+    latestInsightsTitle: "링크, 미디어, 중복 항목 및 그래프 감사",
+    latestInsightsBody: "오프라인 우선 감사 패널을 열어 작업 영역 상태를 분석하고 문서 관계 그래프를 탐색하며 끊어진 링크를 고치고 양방향 Wiki Links를 탐색하세요.",
+    galleryGitPerDoc: "문서 리비전 기록을 따라가며 작업 복사본이나 과거 커밋과 변경 사항을 비교하세요.",
+    featuresSubtitle:
+      "Markdown Explorer는 파일을 로컬에 유지하면서 큰 Markdown 및 문서 작업 영역을 더 쉽게 훑고 검색하고 이해하고 발표할 수 있게 해 줍니다.",
+    featureMediaKicker: "프레젠테이션",
+    featureMediaTitle: "문서 발표하기",
+    featureMediaBody: "전체 화면 집중 모드를 사용해 어떤 문서든 깔끔한 프레젠테이션으로 바꾸세요.",
+    privacyBody:
+      "Markdown Explorer는 Markdown 콘텐츠를 업로드하지 않습니다. 로컬에서 스캔하고 렌더링하므로 비공개 노트, 에이전트 메모리 폴더, 엔지니어링 문서, 런북, 프로젝트 지식 베이스에 유용합니다.",
+    pillar1Desc: "문서가 디스크를 벗어나지 않습니다. 로컬 인덱싱으로 원격 서버 없이 즉시 검색할 수 있습니다.",
+    pillar2Desc: "분석, 데이터 수집, 추적 스크립트가 없습니다. 100% 비공개 오픈소스 소프트웨어입니다.",
+    langsBody:
+      "Markdown Explorer는 글로벌 팀을 위해 만들어졌습니다. 전체 리더 인터페이스가 완전히 현지화되어 원하는 언어로 문서 작업 영역을 매끄럽게 탐색, 검색, 관리할 수 있습니다.",
+    downloadEyebrow: "Markdown Explorer 받기 - 현재 버전 - <span data-version-text>v1.6.0</span>",
+    downloadTitle: "데스크톱 앱 또는 확장 프로그램 설치",
+    downloadSubtitle:
+      "데스크톱에서는 다중 작업 영역 탭과 시스템 단축키를 사용할 수 있습니다. 더 작은 다운로드, 빠른 시작, 낮은 메모리 사용량을 원하면 Rust Tauri를, 번들 Chromium으로 최고의 OS 호환성을 원하면 Electron을 선택하세요.",
+    dlVscodeBody: "VS Code 사용자에게 가장 좋은 선택입니다. 편집기 안에서 바로 문서 뷰어를 실행하세요.",
+    dlOvxBody: "Open VSX를 사용하는 VSCodium 및 VS Code 호환 편집기에서 사용하세요.",
+    dlWinBody: "Rust Tauri와 Electron 모두 설치 프로그램과 설치 없이 실행하는 포터블 번들을 제공합니다.",
+    dlMacBody: "Rust Tauri `.dmg`를 선택하거나 Apple Silicon(`arm64`) 또는 Intel(`x64`)용 Electron `.dmg`를 선택하세요.",
+    dlLinuxBody: "Rust Tauri 또는 Electron으로 제공되며 Debian과 Ubuntu용 포터블 `.AppImage` 및 `.deb` 패키지를 지원합니다.",
+    dlGhBody: "모든 GitHub Release에는 파일 설명이 있어 운영 체제에 맞는 패키지를 고를 수 있습니다.",
+    faq2A:
+      "네. 렌더링과 검색은 로컬에서 이루어집니다. 웹사이트 다운로드 버튼은 최신 릴리스 파일과 공개 다운로드 수를 찾을 때만 GitHub를 사용합니다.",
+    faq4A:
+      "Markdown(.md) 외에도 Markdown Explorer는 DOCX, PDF, XLSX, PPTX, HTML, ODT, ODP, ODS, RTF, TXT 파일을 로컬 캐싱과 함께 작업 영역 안에서 바로 미리 볼 수 있도록 지원합니다.",
+    faq5A:
+      "Rust Tauri는 OS 웹뷰를 사용해 다운로드 크기가 작고 시작이 빠르며 메모리 사용량이 낮습니다. Electron은 Chromium을 번들로 포함해 오래된 OS 버전과 Linux 배포판에서도 동일한 렌더링과 최고의 호환성을 제공합니다.",
+    faq7A:
+      "표준 Markdown 테이블에는 행 정렬과 다중 선택 필터가 자동으로 추가됩니다. 숫자 열이 감지되면 한 번의 클릭으로 테이블을 대화형 막대, 꺾은선 또는 원형 차트로 전환할 수 있습니다.",
+    faq3A:
+      "Windows 사용자는 시작 메뉴 통합을 위한 NSIS 설치 프로그램(`Setup *.exe`) 또는 바로 실행하는 포터블 `.exe`를 선택할 수 있습니다. Linux 사용자는 `.AppImage` 또는 `.deb`를 선택할 수 있습니다. macOS 사용자는 `.dmg`를 선택하되 Apple Silicon은 `arm64`, Intel은 `x64`를 선택해야 합니다.",
+    footerBy: "Markdown Explorer 개발:",
+    releaseApiNote: "데스크톱 다운로드는 GitHub Release로 연결됩니다",
+    releaseApiNoteFallback: "데스크톱 다운로드는 GitHub Releases API에서 확인됩니다.",
+    releaseApiFail: "지금은 GitHub 자산을 읽을 수 없습니다. 대신 다운로드 버튼이 최신 릴리스 페이지를 엽니다.",
+    download: "다운로드",
+    downloads: "다운로드",
+    acrossAllVersions: "· 전체 버전 합계",
+    acrossAllDesktop: "· 전체 데스크톱 릴리스 합계",
+    onVscodeMarketplace: "· VS Code Marketplace",
+    onOpenVsx: "· Open VSX",
+    featureDocsBody: "DOCX, PDF, HTML, XLSX, PPTX, ODT, ODP, ODS, RTF, TXT 파일의 로컬 변환을 사용하세요. Markdown Explorer는 파일을 열 때 변환하고 반복 미리보기를 캐시하며 최선형 렌더링 품질을 명확히 표시합니다.",
+    featureKbBody: "사이드바 커서 모드에 진입해 위쪽 및 아래쪽 키로 이동하고 Enter로 폴더를 펼치거나 파일을 열며 Esc, Alt+S 또는 바깥쪽 클릭으로 종료하세요.",
+    pillar4Desc: "네이티브 파일 시스템 감시자가 파일 변경을 즉시 감지해 수동 새로고침 없이 다시 렌더링합니다. 폴링도 클라우드 동기화도 없습니다.",
+
+    spotlightEyebrow: "작업 영역 내부",
+    spotlightTitle: "밀도 높은 문서를 위한, 군더더기 없는 구조",
+    spotlightSubtitle: "탭을 전환해 핵심 작업 흐름을 살펴보거나 브라우저에서 바로 라이브 웹 앱을 실행하세요.",
+    spotlightTabRead: "읽기 및 탐색",
+    spotlightTabWrite: "작성, 분할 및 Git",
+    spotlightTabData: "다이어그램 및 데이터",
+    spotlightTabSearch: "검색 및 내보내기",
+    spotlightReadKicker: "방해 없는 읽기",
+    spotlightReadTitle: "Scope Focus와 Sidebar Cursor로 한 주제에 집중",
+    spotlightReadBody: "보기를 하나의 폴더, 섹션 또는 미리보기로 좁혀도 전체 작업 영역 맥락을 유지하세요.",
+    spotlightReadPoint1: "<strong>Scope Focus 및 TOC:</strong> 사이드바 맥락을 잃지 않으면서 원하는 폴더나 제목 개요에 고정합니다.",
+    spotlightReadPoint2: "<strong>키보드 우선 트리:</strong> <code>Alt+S</code>, 방향키, <code>Enter</code>로 파일 사이를 이동하고 <code>Ctrl+Q</code>로 현재 파일을 찾습니다.",
+    spotlightReadPoint3: "<strong>HTML 및 비디오 임베드:</strong> 격리된 대화형 HTML 샌드박스, 로컬 비디오, 스트리밍 임베드를 렌더링합니다.",
+    spotlightReadCaption: "빠른 탐색을 유지하면서 작업 영역 안의 한 섹션을 격리하는 Scope Focus.",
+    spotlightWriteKicker: "실시간 편집 및 기록",
+    spotlightWriteTitle: "문서별 Git diff가 있는 나란한 Split View",
+    spotlightWriteBody: "실시간 렌더링 결과 옆에서 Markdown을 깔끔하게 편집하고 리더를 떠나지 않고 파일 리비전을 확인하세요.",
+    spotlightWritePoint1: "<strong>동기화된 Split View:</strong> 왼쪽에서 Markdown을 작성하는 동안 오른쪽에서 Mermaid, 수식, 테이블이 업데이트됩니다.",
+    spotlightWritePoint2: "<strong>문서별 Git 기록:</strong> 열린 문서 안에서 커밋되지 않은 편집 내용이나 과거 커밋을 바로 비교합니다.",
+    spotlightWritePoint3: "<strong>실시간 자동 새로고침:</strong> 네이티브 파일 시스템 감시자가 AI 에이전트 편집을 즉시 반영하며 새로고침이 필요 없습니다.",
+    spotlightWriteCaption: "동기화된 Markdown 편집기와 렌더링 미리보기가 Split View에서 나란히 실행되는 모습.",
+    spotlightDataKicker: "풍부한 기술 렌더링",
+    spotlightDataTitle: "Mermaid 다이어그램, LaTeX 수식, 테이블 및 즉시 차트",
+    spotlightDataBody: "밀도 높은 사양과 구분 기호 코드 블록을 자동으로 필터링 가능한 테이블과 차트로 바꾸세요.",
+    spotlightDataPoint1: "<strong>대화형 테이블 및 CSV/TSV:</strong> 숫자 열을 정렬하고 다중 선택으로 필터링하며 막대, 꺾은선, 원형 차트로 표시합니다.",
+    spotlightDataPoint2: "<strong>오프라인 Mermaid 및 KaTeX:</strong> 순서도, 시퀀스, ER 그래프, 수식을 오프라인으로 렌더링하고 이동·확대 라이트박스를 사용합니다.",
+    spotlightDataPoint3: "<strong>10개 이상의 로컬 문서 형식:</strong> DOCX, PDF, XLSX, PPTX, HTML, ODT, RTF, TXT를 하나의 작업 영역에서 미리 봅니다.",
+    spotlightDataCaption: "CSV/TSV와 Markdown 테이블에서 생성된 자동 대화형 테이블 필터와 차트 시각화.",
+    spotlightSearchKicker: "정확한 답과 공유",
+    spotlightSearchTitle: "3단계 범위 작업 영역 검색과 깔끔한 Export Center",
+    spotlightSearchBody: "탭 전체에서 일치하는 단락으로 바로 이동한 뒤 문서를 PDF, HTML 또는 정적 사이트로 배포하세요.",
+    spotlightSearchPoint1: "<strong>3가지 검색 범위:</strong> 현재 파일, 현재 작업 영역 또는 열린 모든 데스크톱 탭에서 검색합니다.",
+    spotlightSearchPoint2: "<strong>유연한 Export Center:</strong> 선택한 문서를 테마 적용 PDF, 독립 실행형 HTML 또는 정적 사이트 ZIP으로 묶습니다.",
+    spotlightSearchPoint3: "<strong>Theme Remix 및 9개 언어:</strong> Explorer Classic 테마, 간격, 단축키, UI 언어를 로컬에서 사용자 지정합니다.",
+    spotlightSearchCaption: "선택한 Markdown 파일을 테마 적용 PDF와 독립 실행형 HTML 패키지로 일괄 묶는 Export Center.",
+    spotlightTryBtn: "웹 앱에서 라이브로 열기",
+    spotlightDemoBtn: "샘플 문서 살펴보기",
+    runtimesEyebrow: "어디서나 실행",
+    runtimesTitle: "브라우저에서 시작하고 언제든 데스크톱으로 업그레이드",
+    runtimeWebPill: "브라우저 · 설치 불필요",
+    runtimeWebTitle: "웹 앱",
+    runtimeWebBody: "100% 클라이언트 측 개인 정보 보호로 로컬 폴더, 개별 Markdown 파일 또는 엄선된 샘플 문서를 브라우저에서 바로 여세요.",
+    runtimeWebCta: "웹 앱 실행 →",
+    runtimeDesktopPill: "Tauri 및 Electron",
+    runtimeDesktopTitle: "데스크톱 앱",
+    runtimeDesktopBody: "Windows, macOS, Linux에서 다중 작업 영역 탭 보기, 네이티브 파일 시스템 자동 새로고침, 시스템 단축키, 전체 일괄 Export Center를 사용하세요.",
+    runtimeDesktopCta: "설치 프로그램 선택 ↓",
+    runtimeVscodePill: "편집기 내부",
+    runtimeVscodeTitle: "VS Code 및 Open VSX",
+    runtimeVscodeBody: "사양, PRD, AI 에이전트 메모리 트리를 컨텍스트 전환 없이 IDE 사이드바에서 바로 탐색하세요.",
+    runtimeVscodeCta: "확장 프로그램 설치 ↗",
+    trustZeroUploadTitle: "클라우드 업로드 없음",
+    trustZeroUploadBody: "파싱, 검색 인덱싱, 렌더링이 100% 로컬에서 이루어집니다.",
+    trustZeroTelemetryTitle: "텔레메트리 없음",
+    trustZeroTelemetryBody: "분석 스크립트도 추적 픽셀도 계정도 없습니다.",
+    trustOfflineTitle: "오프라인 및 폐쇄망 지원",
+    trustOfflineBody: "인터넷 없이 Markdown, Mermaid, 수식, Office 미리보기를 모두 사용할 수 있습니다.",
+    trustLanguagesTitle: "9개 UI 언어",
+    trustLanguagesBody: "EN · VI · FR · ES · ZH · NO · JA · KO · RU",
+    heroFeaturesDemoCta: "기능 살펴보기",
+    heroStudioPill: "Features Studio 열기 ↗",
+    spotlightOpenStudio: "Features Studio 열기 ↗",
+    video_demo_eyebrow: "01.5 / 동영상 둘러보기",
+    video_demo_title: "전체 앱 둘러보기 보기",
+    video_demo_badge: "YouTube 앱 데모 — 둘러보기",
+    video_demo_watch_link: "16:9 · YouTube에서 보기 ↗",
+    video_demo_studio_cta: "대화형 Component Studio 열기 ↗",
+    video_demo_subtitle: "Markdown Explorer가 로컬 폴더를 동기화된 분할 편집, Git diff, 차트, 작업 영역 인사이트를 갖춘 빠르고 비공개적인 작업 영역으로 바꾸는 방법을 확인하세요.",
+    featuresCalloutTitle: "실제 UI 컴포넌트를 직접 클릭해 보고 싶으신가요?",
+    featuresCalloutBody: "대화형 Component Demo Studio에서 실시간 Markdown 렌더러, Split Editor, Git Diff, Tables & Charts, Workspace Insights를 테스트해 보세요.",
+    featuresCalloutBtn: "라이브 Component Demo 열기 ↗",
+
+    privacyHeading: "개인정보 처리방침",
+    privacyHeroIntro:
+      "Markdown Explorer는 로컬 Markdown 리더로 만들어졌습니다. 이 정책은 웹사이트, VS Code 확장 프로그램, 데스크톱 앱이 처리하는 정보, 기기에 남는 정보, 일반적인 요청 정보를 받을 수 있는 타사 서비스를 설명합니다.",
+    privacyMetaEffective: "시행일: 2026년 6월 3일",
+    privacyMetaUpdated: "최종 업데이트: 2026년 6월 3일",
+    privacyTocSummary: "요약",
+    privacyTocData: "처리하는 데이터",
+    privacyTocThirdParties: "타사 서비스",
+    privacyTocStorage: "저장",
+    privacyTocChoices: "사용자의 선택",
+    privacyTocContact: "문의",
+    privacySummaryTitle: "요약",
+    privacySummaryP1:
+      "Markdown Explorer는 사용자의 Markdown 파일을 당사에 업로드하지 않습니다. VS Code 확장 프로그램과 데스크톱 앱은 사용자가 선택한 폴더를 읽고 Markdown을 로컬에서 렌더링하며 최근 작업 영역, 탭, 언어, 테마 같은 항목을 기억할 수 있도록 로컬 환경 설정을 사용합니다.",
+    privacySummaryP2:
+      "공개 웹사이트는 분석 또는 광고 쿠키를 사용하지 않습니다. 선택한 사이트 언어와 색상 테마를 위해 브라우저 로컬 스토리지를 사용합니다.",
+    privacyDataTitle: "처리하는 데이터",
+    privacyDataItem1:
+      "웹사이트 환경 설정: 브라우저가 로컬 스토리지에 언어와 테마 값을 저장할 수 있습니다.",
+    privacyDataItem2:
+      "로컬 앱 데이터: 확장 프로그램과 데스크톱 앱은 로컬 설정, 최근 작업 영역 경로, 열린 탭, 검색 상태 및 비슷한 제품 환경 설정을 기기에 저장할 수 있습니다.",
+    privacyDataItem3:
+      "Markdown 콘텐츠: 사용자가 여는 파일은 렌더링, 검색, 다이어그램, 수식, 미디어, 테이블, 차트를 위해 로컬에서 처리됩니다. 당사는 이러한 파일을 받는 백엔드를 운영하지 않습니다.",
+    privacyDataItem4:
+      "지원 콘텐츠: 공개 GitHub 이슈, pull request 또는 discussion을 열면 사용자가 공유하기로 선택한 정보가 GitHub에 표시될 수 있습니다.",
+    privacyThirdTitle: "타사 서비스",
+    privacyThirdIntro:
+      "일부 서비스는 프로젝트 호스팅, 자산 제공 또는 사용자의 소프트웨어 설치 지원에 사용됩니다. 이러한 서비스는 자체 정책에 따라 IP 주소, 브라우저, 기기, 요청 메타데이터 같은 일반적인 기술 정보를 받을 수 있습니다.",
+    privacyThirdItem1:
+      "GitHub Pages는 이 웹사이트를 호스팅하며 보안 목적을 위해 방문자 IP 주소를 기록할 수 있습니다.",
+    privacyThirdItem2:
+      "GitHub Releases와 GitHub API는 공개 다운로드 파일, 릴리스 메타데이터, 다운로드 수를 제공합니다.",
+    privacyThirdItem3:
+      "GitHub 원시 콘텐츠는 웹사이트에서 사용하는 제품 이미지와 로고 자산을 제공합니다.",
+    privacyThirdItem4:
+      "Google Fonts는 공개 웹사이트에서 사용하는 Inter 글꼴을 로드합니다.",
+    privacyThirdItem5:
+      "Visual Studio Marketplace와 Open VSX는 확장 프로그램 목록, 설치, 다운로드 흐름을 처리합니다.",
+    privacyStorageTitle: "저장 및 보안",
+    privacyStorageP1:
+      "로컬 환경 설정은 브라우저, VS Code 또는 데스크톱 앱에 의해 사용자 기기에 저장됩니다. 사용자가 해당 파일을 제어하며 자체 시스템에서 브라우저 스토리지, VS Code 확장 프로그램 상태 또는 데스크톱 애플리케이션 데이터를 삭제할 수 있습니다.",
+    privacyStorageP2:
+      "어떤 소프트웨어도 완벽한 보안을 약속할 수는 없습니다. 운영 체제, 브라우저, VS Code, Markdown Explorer를 최신 상태로 유지하고 신뢰할 수 없는 파일이나 링크를 열지 마세요.",
+    privacyChoicesTitle: "사용자의 선택",
+    privacyChoicesItem1: "로컬 렌더링과 검색을 위해 앱을 오프라인으로 사용할 수 있습니다.",
+    privacyChoicesItem2: "브라우저 스토리지에서 로컬 웹사이트 환경 설정을 삭제할 수 있습니다.",
+    privacyChoicesItem3:
+      "기기에서 해당 VS Code 또는 데스크톱 앱 스토리지를 삭제해 로컬 앱 환경 설정을 제거할 수 있습니다.",
+    privacyChoicesItem4:
+      "GitHub 이슈, pull request, discussion 또는 기타 타사 서비스를 사용할 때 어떤 정보를 공개적으로 공유할지 선택할 수 있습니다.",
+    privacyChildrenTitle: "아동의 개인정보",
+    privacyChildrenP1:
+      "Markdown Explorer는 개발자와 문서 작성자를 위한 도구입니다. 아동을 대상으로 하지 않으며 아동의 개인정보를 알고도 수집하지 않습니다.",
+    privacyChangesTitle: "변경 사항",
+    privacyChangesP1:
+      "제품, 웹사이트 또는 타사 서비스가 변경됨에 따라 이 정책을 업데이트할 수 있습니다. 업데이트된 버전은 새로운 최종 업데이트 날짜와 함께 이 페이지에 게시됩니다.",
+    privacyContactTitle: "문의",
+    privacyContactP1:
+      '개인정보 관련 질문은 <a href="https://github.com/the-long-ride/markdown-explorer/issues" rel="noopener">Markdown Explorer GitHub 저장소</a>에서 이슈를 열어 주세요. 공개 이슈에는 비공개 정보를 올리지 마세요.',
+    privacyPageTitle: "개인정보 처리방침 - Markdown Explorer",
+    privacyTocAria: "개인정보 처리방침 섹션",
+    privacyMetaAria: "정책 날짜",
+    termsTitle: "서비스 이용약관",
+    termsHeroIntro:
+      "이 약관은 Markdown Explorer 웹사이트, VS Code 확장 프로그램, 데스크톱 앱, 문서, 다운로드 및 관련 오픈소스 프로젝트 리소스를 사용하기 위한 기본 규칙을 설명합니다.",
+    termsMetaEffective: "시행일: 2026년 6월 3일",
+    termsMetaUpdated: "최종 업데이트: 2026년 6월 3일",
+    termsTocAcceptance: "동의",
+    termsTocLicense: "라이선스",
+    termsTocUse: "사용",
+    termsTocContent: "사용자 콘텐츠",
+    termsTocPrivacy: "개인정보",
+    termsTocServices: "외부 서비스",
+    termsTocWarranty: "보증",
+    termsAcceptanceTitle: "동의",
+    termsAcceptanceP1:
+      "웹사이트에 접근하거나 Markdown Explorer를 사용하면 이 약관에 동의하는 것으로 간주됩니다. 동의하지 않으면 웹사이트, 확장 프로그램, 데스크톱 앱 또는 관련 다운로드를 사용하지 마세요.",
+    termsLicenseTitle: "오픈소스 라이선스",
+    termsLicenseP1:
+      "Markdown Explorer는 MIT License에 따른 오픈소스 소프트웨어로 제공됩니다. 저장소의 라이선스 조건이 소프트웨어 소스 코드를 복사, 수정, 배포, 사용할 수 있는 사용자의 권리를 규정합니다.",
+    termsLicenseP2:
+      "이 약관은 공개 웹사이트, 프로젝트 리소스, 다운로드 및 패키지 애플리케이션 경험의 사용에 적용됩니다. 소스 코드 권리와 관련해 이 약관과 MIT License가 충돌하는 경우 소스 코드 권리에는 MIT License가 우선합니다.",
+    termsUseTitle: "허용되는 사용",
+    termsUseItem1: "법률에서 허용하는 방식으로만 Markdown Explorer를 사용하세요.",
+    termsUseItem2:
+      "웹사이트, 프로젝트 인프라, GitHub 목록, 마켓플레이스 또는 다른 사용자를 방해하려고 시도하지 마세요.",
+    termsUseItem3:
+      "Markdown Explorer 또는 프로젝트 유지 관리자와의 관계를 허위로 표시하지 마세요.",
+    termsUseItem4:
+      "프로젝트 이름, 브랜딩 또는 자산을 보증을 잘못 암시하는 방식으로 사용하지 마세요.",
+    termsContentTitle: "사용자 콘텐츠와 파일",
+    termsContentP1:
+      "Markdown Explorer로 여는 Markdown 파일, 폴더, 노트, 이미지, 비디오 및 기타 콘텐츠의 소유권은 사용자에게 있습니다. 앱은 사용자가 선택한 콘텐츠를 읽어 로컬 작업 영역을 렌더링, 검색, 탐색할 수 있게 합니다.",
+    termsContentP2:
+      "사용자는 자신이 여는 파일, 따라가는 링크, GitHub 이슈, pull request, discussion 또는 기타 타사 서비스를 통해 게시하는 콘텐츠에 책임이 있습니다.",
+    termsPrivacyTitle: "개인정보",
+    termsPrivacyP1:
+      '당사의 <a href="privacy.html">개인정보 처리방침</a>은 웹사이트, 확장 프로그램, 데스크톱 앱이 로컬 환경 설정, 작업 영역 데이터, 다운로드, 타사 서비스를 처리하는 방식을 설명합니다. 이 약관과 함께 읽어 주세요.',
+    termsServicesTitle: "다운로드 및 외부 서비스",
+    termsServicesP1:
+      "이 웹사이트는 GitHub, GitHub Releases, Visual Studio Marketplace, Open VSX 및 기타 타사 서비스로 연결됩니다. 이러한 서비스는 각자의 약관과 정책에 따라 운영됩니다.",
+    termsServicesP2:
+      "릴리스 파일, 마켓플레이스 목록, 다운로드 수는 시간이 지나면서 변경될 수 있습니다. 당사는 사전 통지 없이 다운로드와 문서를 업데이트, 제거 또는 교체할 수 있습니다.",
+    termsWarrantyTitle: "보증 없음",
+    termsWarrantyP1:
+      'Markdown Explorer는 어떠한 종류의 보증도 없이 "있는 그대로" 및 "사용 가능한 상태로" 제공됩니다. 웹사이트, 확장 프로그램, 데스크톱 앱, 릴리스 또는 문서가 중단 없이 제공되거나 오류가 없거나 안전하거나 특정 목적에 적합하다고 약속하지 않습니다.',
+    termsLiabilityTitle: "책임의 제한",
+    termsLiabilityP1:
+      "법률이 허용하는 최대 범위 내에서 프로젝트 유지 관리자는 Markdown Explorer 사용과 관련된 간접적, 부수적, 특별, 결과적 또는 징벌적 손해 또는 데이터, 이익, 영업권, 기타 무형 손실에 대해 책임지지 않습니다.",
+    termsChangesTitle: "약관 변경",
+    termsChangesP1:
+      "웹사이트, 앱 또는 프로젝트가 변경됨에 따라 이 약관을 업데이트할 수 있습니다. 업데이트된 버전은 새로운 최종 업데이트 날짜와 함께 이 페이지에 게시됩니다. 업데이트 후 계속 사용하면 수정된 약관에 동의하는 것으로 간주됩니다.",
+    termsContactTitle: "문의",
+    termsContactP1:
+      '이 약관에 대한 질문은 <a href="https://github.com/the-long-ride/markdown-explorer/issues" rel="noopener">Markdown Explorer GitHub 저장소</a>에서 이슈를 열어 주세요.',
+    termsPageTitle: "서비스 이용약관 - Markdown Explorer",
+    termsTocAria: "약관 섹션",
+    termsMetaAria: "약관 날짜",
+
+    landingPageTitle:
+      "Markdown Explorer — 최고의 무료 오픈소스 Markdown 뷰어 및 편집기",
+    langMenuAria: "언어 선택기",
+    heroModeWorkspace: "작업 영역",
+    heroModeSplit: "분할 보기",
+    heroModeCharts: "데이터 및 차트",
+    heroCaptionWorkspace: "폴더를 여세요. 모든 것을 검색하세요. 정확한 답으로 바로 이동하세요.",
+    heroCaptionSplit: "동기화된 실시간 미리보기와 나란히 원시 Markdown을 편집하세요.",
+    heroCaptionCharts: "Markdown 및 CSV 테이블을 필터링하고 숫자 열을 차트로 바꾸세요.",
+    featuresPageTitle: "Markdown Explorer — 라이브 대화형 Component Demo Studio",
+    indexPageTitle: "Markdown Explorer — 웹 앱 시작 중",
+});
