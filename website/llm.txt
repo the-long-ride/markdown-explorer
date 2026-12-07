@@ -12,7 +12,7 @@ Markdown Explorer is an open-source (MIT licensed), local-first tool designed to
 
 All scanning, indexing, parsing, rendering, and diffing happen locally on the user's machine. Zero telemetry, zero analytics, and zero cloud uploads.
 
-- **Current version**: 1.7.2
+- **Current version**: 1.7.3
 - **License**: MIT
 - **Homepage**: https://the-long-ride.github.io/markdown-explorer/
 - **GitHub Repository**: https://github.com/the-long-ride/markdown-explorer

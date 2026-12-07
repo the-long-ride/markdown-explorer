@@ -37,6 +37,7 @@
 | Capability | Traditional Markdown Readers | Markdown Explorer |
 | :--- | :--- | :--- |
 | **Workspace Navigation** | Loose individual files; loses reading place. | File tree, TOC, Scope Focus, multi-workspace tabs, and scroll/heading memory for 100 recent files. |
+| **Graph Cards Spatial Reading** | Long linear pages hide document structure. | Interactive section and document cards with Mind Map, Radial, and Frames layouts plus Spotlight or Dock-to-Side reading. |
 | **Local Editing & Split View** | Read-only previews or separate editor windows. | Rendered, Inline Edit, and Plain modes with conflict-safe saves and two-pane synchronized split view. |
 | **Local Git History & Diff** | Requires terminal or external Git GUI. | Read-only commit graph, snapshot browsing, file history, and Myers Source & Rendered Diffs. |
 | **Insights & Wiki Links** | No link audits or knowledge graph. | Gallery, Link validator, Lint, Duplicates, Document Graph, `[[Wiki Links]]`, and `![[Transclusion]]`. |
@@ -79,6 +80,7 @@ Open a folder containing Markdown files and click the Markdown Explorer button i
 <summary><b>Workspace Navigation & Organization</b></summary>
 
 - **Workspaces & Views**: Open local folders, manage custom aliases, switch between multi-workspace **Tab View** and single-workspace **Focus View** (`Ctrl+Alt+T` / `Ctrl+Alt+F`), use content tabs and Scope Focus, and open files/folders via OS File Explorer or drag-and-drop.
+- **Graph Cards**: Switch a document from Page View into an interactive spatial board of its sections and linked, related, or sibling documents. Drag cards, zoom with the minimap, filter leaf types, choose Mind Map/Radial/Frames layouts, expand any section into a centered Spotlight reader, or dock the reader beside the graph before opening it back in Page View.
 - **Navigation & Hardware Parity**: Traverse relative workspace links (`/`, `./`, `../`) with back/forward history synced to Mouse Buttons 3/4 and `BrowserBack`/`BrowserForward`, plus standard macOS AppKit Edit menus.
 - **Keyboard & Context Menus**: Highlight the active file (`Alt+Q`), navigate the sidebar tree via Cursor mode (`Alt+Z`), and use right-click menus on files, tabs, and workspaces.
 - **Edit from preview**: Desktop keeps **Edit** in More actions (`Ctrl+E`), while VS Code exposes a dedicated Edit icon beside More actions (`Ctrl+Alt+E` / `Cmd+Alt+E`) to open the source in a normal editor tab (Web omits external-editor actions).

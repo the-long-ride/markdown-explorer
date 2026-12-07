@@ -2,7 +2,7 @@
   "name": "vscode-extension-markdown-explorer",
   "displayName": "Markdown Explorer in VS Code",
   "description": "The best free, open-source Markdown viewer & editor inside VS Code — explore folders with collapsible sections, live split editing, Mermaid diagrams, sortable tables, interactive charts, and fast workspace search.",
-  "version": "1.7.2",
+  "version": "1.7.3",
   "license": "MIT",
   "publisher": "the-long-ride",
   "icon": "ui/assets/logos/logo-500.png",
