@@ -523,6 +523,9 @@ describe('UI style contract', () => {
     expect(readerBlock).toContain('overflow: clip;');
     expect(readerBlock).not.toMatch(/overflow:\s*hidden\b/);
     expect(sectionBlock).not.toMatch(/overflow:\s*hidden\b/);
+
+    const readerControlGroups = readerCss.match(/\.mindmap-reader__nav,\s*\.mindmap-reader__actions\s*\{([^}]*)\}/s)?.[1] ?? '';
+    expect(readerControlGroups).toContain('flex-wrap: wrap;');
   });
 
   test('does not introduce hardcoded English aria-label string literals in UI components', () => {

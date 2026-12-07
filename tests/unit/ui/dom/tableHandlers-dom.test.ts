@@ -425,6 +425,24 @@ describe('dom/tableHandlers registerTableHandlers', () => {
       expect(thead.style.transform).toBe('translateY(70px)');
     });
 
+    it('keeps the sticky Show Less control above the mobile thumb dock', () => {
+      document.body.innerHTML = `
+        <div class="content__scroll" id="scroll" style="padding-bottom: 74px"></div>
+        <nav class="mobile-thumb-dock" id="dock"><button type="button" id="dockBtn">Files</button></nav>`;
+      const scroll = document.getElementById('scroll') as HTMLElement;
+      const dock = document.getElementById('dock') as HTMLElement;
+      const dockButton = document.getElementById('dockBtn') as HTMLElement;
+      scroll.getBoundingClientRect = () => ({ top: 44, bottom: 844, height: 800 } as DOMRect);
+      dock.getBoundingClientRect = () => ({ left: 0, top: 790, bottom: 844, width: 390, height: 54 } as DOMRect);
+      const originalElementFromPoint = document.elementFromPoint;
+      document.elementFromPoint = (() => dockButton) as typeof document.elementFromPoint;
+
+      syncStickyTableHeaders(scroll);
+      expect(scroll.style.getPropertyValue('--mdn-sticky-bottom-offset')).toBe('-20px');
+
+      document.elementFromPoint = originalElementFromPoint;
+    });
+
     it('toggles is-expanded on Show Less button and resyncs sticky headers when collapsing', () => {
       registerTableHandlers(win);
       const rows = Array.from({ length: 18 }, (_, i) => `<tr><td>${i + 1}</td></tr>`).join('');

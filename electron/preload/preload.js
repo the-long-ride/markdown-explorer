@@ -57,16 +57,18 @@ function exposePreloadApi({ contextBridgeInstance, ipcRendererInstance, webUtils
   contextBridgeInstance.exposeInMainWorld('electronAPI', api);
 }
 
-/* v8 ignore next 7 */
-try {
-  const { contextBridge, ipcRenderer, webUtils } = require('electron');
-  exposePreloadApi({
-    contextBridgeInstance: contextBridge,
-    ipcRendererInstance: ipcRenderer,
-    webUtilsInstance: webUtils,
-  });
-} catch (err) {
-  console.error('[preload] Failed to expose electronAPI:', err);
+/* v8 ignore next 9 */
+if (process.versions?.electron) {
+  try {
+    const { contextBridge, ipcRenderer, webUtils } = require('electron');
+    exposePreloadApi({
+      contextBridgeInstance: contextBridge,
+      ipcRendererInstance: ipcRenderer,
+      webUtilsInstance: webUtils,
+    });
+  } catch (err) {
+    console.error('[preload] Failed to expose electronAPI:', err);
+  }
 }
 
 module.exports = { createPreloadApi, exposePreloadApi };
