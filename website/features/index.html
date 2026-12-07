@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>
+    <title data-i18n="featuresPageTitle">
       Markdown Explorer — Live Interactive Component Demo Studio
     </title>
     <meta
@@ -84,6 +84,27 @@
       </noscript>
     </main>
 
+    <script src="../i18n/en.js" defer></script>
+    <script src="../i18n/en-pages.js" defer></script>
+    <script src="../i18n/vi.js" defer></script>
+    <script src="../i18n/fr.js" defer></script>
+    <script src="../i18n/es.js" defer></script>
+    <script src="../i18n/zh.js" defer></script>
+    <script src="../i18n/no.js" defer></script>
+    <script src="../i18n/ja.js" defer></script>
+    <script src="../i18n/ko.js" defer></script>
+    <script src="../i18n/ru.js" defer></script>
+    <script src="../i18n.js" defer></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        var lang = localStorage.getItem("mde-site-lang") || "en";
+        var t = window.MdeI18n ? window.MdeI18n.get(lang) : {};
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n");
+          if (t[key] !== undefined) el.textContent = t[key];
+        });
+      });
+    </script>
     <script>
       (function () {
         var iframe = document.getElementById("features-studio-iframe");
