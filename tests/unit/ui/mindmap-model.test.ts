@@ -360,7 +360,7 @@ describe('computeMindMapLayout & mindmapTranslations', () => {
     const linkedOnly = computeMindMapLayout(map, 'mindmap', { linked: true, related: false, sibling: false });
     expect(linkedOnly.nodes.some((n) => n.leaf?.kind === 'sibling')).toBe(false);
 
-    // Dense 5-section + root-leaf coverage for multi-column frames & radial/vertical edge routing
+    // Dense 5-section + multi-column root-leaf coverage for frames & edge routing
     const denseSource = [1, 2, 3, 4, 5].map((n) => `## Section ${n}\n\nParagraph ${n}.`).join('\n\n');
     const denseFiles = [
       makeFile('docs/dense.md', 'Dense'),
@@ -378,6 +378,12 @@ describe('computeMindMapLayout & mindmapTranslations', () => {
       toc: [],
       fileList: denseFiles,
     });
+    const denseTree = computeMindMapLayout(denseMap, 'mindmap', allOn);
+    const siblingXs = new Set(denseTree.nodes.filter((n) => n.leaf?.kind === 'sibling').map((n) => n.x));
+    expect(siblingXs.size).toBe(2);
+    const rootSiblingEdges = denseTree.edges.filter((e) => e.fromId === 'root' && e.kind === 'sibling');
+    expect(rootSiblingEdges.every((e) => e.path.includes(' H '))).toBe(true);
+
     const denseFrames = computeMindMapLayout(denseMap, 'frames', allOn, {
       root: { x: 0, y: 600 },
     });

@@ -2,6 +2,7 @@ import { memo, useMemo, useRef, type MouseEvent as ReactMouseEvent, type Pointer
 import type { MindMapTranslations } from '../../mindmap/mindmapTranslations';
 import type { PositionedMindMapNode } from '../../mindmap/types';
 import { useCssVars } from '../../utils/useCssVars';
+import { TooltipButton } from '../shared/TooltipButton';
 
 export interface MindMapCardProps {
   readonly node: PositionedMindMapNode;
@@ -136,16 +137,18 @@ function MindMapCardImpl({
             </div>
           )}
           <div className="mindmap-card__actions">
-            <button
+            <TooltipButton
               type="button"
               className="mindmap-card__btn mindmap-card__btn--primary"
+              tooltip={labels.expandToRead}
+              portalTooltip
               onClick={(event) => {
                 event.stopPropagation();
                 onSelectSection(node.section!.id);
               }}
             >
               {labels.expandToRead}
-            </button>
+            </TooltipButton>
           </div>
         </>
       )}
@@ -158,26 +161,30 @@ function MindMapCardImpl({
           <div className="mindmap-card__title">{node.leaf.title}</div>
           <div className="mindmap-card__meta">{node.leaf.reason}</div>
           <div className="mindmap-card__actions">
-            <button
+            <TooltipButton
               type="button"
               className="mindmap-card__btn mindmap-card__btn--primary"
+              tooltip={labels.readPage}
+              portalTooltip
               onClick={(event) => {
                 event.stopPropagation();
                 onOpenLeaf(node.leaf!.path, false);
               }}
             >
               {labels.readPage}
-            </button>
-            <button
+            </TooltipButton>
+            <TooltipButton
               type="button"
               className="mindmap-card__btn"
+              tooltip={labels.pivotGraph}
+              portalTooltip
               onClick={(event) => {
                 event.stopPropagation();
                 onOpenLeaf(node.leaf!.path, true);
               }}
             >
               {labels.pivotGraph}
-            </button>
+            </TooltipButton>
           </div>
         </>
       )}
