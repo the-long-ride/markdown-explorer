@@ -304,52 +304,143 @@ jobs:
             tauri/target/release/bundle/macos/*.app.tar.gz
             tauri/target/release/bundle/macos/*.app.tar.gz.sig
 
-  publish-release:
-    name: Publish GitHub Release and Extensions
+  publish-open-vsx:
+    name: Publish VSIX to Open VSX
     needs: [build-vscode, build-electron-desktop, build-tauri-desktop]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Verify Open VSX Token
+        shell: bash
+        env:
+          OPEN_VSX_TOKEN: ${{ secrets.OPEN_VSX_TOKEN || secrets.OVSX_PAT }}
+        run: |
+          if [ -z "$OPEN_VSX_TOKEN" ]; then
+            echo "::error::Set OPEN_VSX_TOKEN (or OVSX_PAT) repository secret to publish to Open VSX."
+            exit 1
+          fi
+
+      - name: Download VSIX Artifact
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: vscode-extension
+          path: ./release-artifacts/vscode
+
+      - name: Locate VSIX Package
+        id: vsix
+        shell: bash
+        run: |
+          mapfile -t files < <(find ./release-artifacts/vscode -type f -name "*.vsix" | sort)
+
+          if [ "${#files[@]}" -ne 1 ]; then
+            printf '::error::Expected exactly one VSIX package, found %s.\n' "${#files[@]}"
+            printf '%s\n' "${files[@]}"
+            exit 1
+          fi
+
+          printf 'Found VSIX package: %s\n' "${files[0]}"
+          printf 'path=%s\n' "${files[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish VSIX to Open VSX
+        uses: HaaLeo/publish-vscode-extension@v2
+        with:
+          pat: ${{ secrets.OPEN_VSX_TOKEN || secrets.OVSX_PAT }}
+          extensionFile: ${{ steps.vsix.outputs.path }}
+          skipDuplicate: true
+
+  publish-marketplace:
+    name: Publish VSIX to VS Code Marketplace (OIDC)
+    needs: publish-open-vsx
+    runs-on: ubuntu-latest
+    environment: vscode-marketplace
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download VSIX Artifact
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: vscode-extension
+          path: ./release-artifacts/vscode
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Locate VSIX Package
+        id: vsix
+        shell: bash
+        run: |
+          mapfile -t files < <(find ./release-artifacts/vscode -type f -name "*.vsix" | sort)
+
+          if [ "${#files[@]}" -ne 1 ]; then
+            printf '::error::Expected exactly one VSIX package, found %s.\n' "${#files[@]}"
+            printf '%s\n' "${files[@]}"
+            exit 1
+          fi
+
+          printf 'Found VSIX package: %s\n' "${files[0]}"
+          printf 'path=%s\n' "${files[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish VSIX to VS Code Marketplace
+        env:
+          VSIX_PATH: ${{ steps.vsix.outputs.path }}
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "$VSIX_PATH" --skip-duplicate
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: publish-marketplace
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v6
 
       - name: Download VSIX Artifact
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8.0.2
         with:
           name: vscode-extension
           path: ./release-artifacts/vscode
 
       - name: Download Electron Windows Desktop Artifact
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8.0.2
         with:
           name: desktop-app-windows
           path: ./release-artifacts/electron-windows
 
       - name: Download Electron Linux Desktop Artifact
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8.0.2
         with:
           name: desktop-app-linux
           path: ./release-artifacts/electron-linux
 
       - name: Download Electron macOS Desktop Artifact
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8.0.2
         with:
           name: desktop-app-macos
           path: ./release-artifacts/electron-macos
 
       - name: Download Tauri Windows Desktop Artifact
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8.0.2
         with:
           name: tauri-desktop-windows
           path: ./release-artifacts/tauri-windows
 
       - name: Download Tauri Linux Desktop Artifact
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8.0.2
         with:
           name: tauri-desktop-linux
           path: ./release-artifacts/tauri-linux
 
       - name: Download Tauri macOS Desktop Artifact
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8.0.2
         with:
           name: tauri-desktop-macos
           path: ./release-artifacts/tauri-macos
@@ -378,56 +469,6 @@ jobs:
           RELEASE_ASSETS_DIR: ./release-assets
           RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '' && github.event.inputs.tag || github.ref_name }}
         run: node .github/scripts/release-notes.mjs
-
-      - name: Verify Marketplace Tokens
-        shell: bash
-        env:
-          OPEN_VSX_TOKEN: ${{ secrets.OPEN_VSX_TOKEN || secrets.OVSX_PAT }}
-          VS_MARKETPLACE_TOKEN: ${{ secrets.VS_MARKETPLACE_TOKEN || secrets.VSCE_PAT }}
-        run: |
-          missing=0
-
-          if [ -z "$OPEN_VSX_TOKEN" ]; then
-            echo "::error::Set OPEN_VSX_TOKEN (or OVSX_PAT) repository secret to publish to Open VSX."
-            missing=1
-          fi
-
-          if [ -z "$VS_MARKETPLACE_TOKEN" ]; then
-            echo "::error::Set VS_MARKETPLACE_TOKEN (or VSCE_PAT) repository secret to publish to the VS Code Marketplace."
-            missing=1
-          fi
-
-          exit "$missing"
-
-      - name: Locate VSIX Package
-        id: vsix
-        shell: bash
-        run: |
-          mapfile -t files < <(find ./release-artifacts -type f -name "*.vsix" | sort)
-
-          if [ "${#files[@]}" -ne 1 ]; then
-            printf '::error::Expected exactly one VSIX package, found %s.\n' "${#files[@]}"
-            printf '%s\n' "${files[@]}"
-            exit 1
-          fi
-
-          printf 'Found VSIX package: %s\n' "${files[0]}"
-          printf 'path=%s\n' "${files[0]}" >> "$GITHUB_OUTPUT"
-
-      - name: Publish VSIX to Open VSX
-        uses: HaaLeo/publish-vscode-extension@v2
-        with:
-          pat: ${{ secrets.OPEN_VSX_TOKEN || secrets.OVSX_PAT }}
-          extensionFile: ${{ steps.vsix.outputs.path }}
-          skipDuplicate: true
-
-      - name: Publish VSIX to VS Code Marketplace
-        uses: HaaLeo/publish-vscode-extension@v2
-        with:
-          pat: ${{ secrets.VS_MARKETPLACE_TOKEN || secrets.VSCE_PAT }}
-          registryUrl: https://marketplace.visualstudio.com
-          extensionFile: ${{ steps.vsix.outputs.path }}
-          skipDuplicate: true
 
       - name: Create GitHub Release and Upload Assets
         uses: softprops/action-gh-release@v2

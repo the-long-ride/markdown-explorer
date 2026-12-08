@@ -113,6 +113,46 @@ describe('GitHub Actions workflow contracts', () => {
     expect(workflow).toContain('overwrite_files: true');
   });
 
+  test('extension publishing isolates Marketplace OIDC and preserves release gates', () => {
+    const release = readWorkflow('release.yml');
+    const openVsx = release.slice(
+      release.indexOf('\n  publish-open-vsx:'),
+      release.indexOf('\n  publish-marketplace:'),
+    );
+    const marketplace = release.slice(
+      release.indexOf('\n  publish-marketplace:'),
+      release.indexOf('\n  publish-release:'),
+    );
+    const githubRelease = release.slice(
+      release.indexOf('\n  publish-release:'),
+      release.indexOf('\n  desktop-stores:'),
+    );
+
+    expect(openVsx).toContain('needs: [build-vscode, build-electron-desktop, build-tauri-desktop]');
+    expect(openVsx).toContain('HaaLeo/publish-vscode-extension@v2');
+    expect(openVsx).toContain('secrets.OPEN_VSX_TOKEN || secrets.OVSX_PAT');
+    expect(openVsx).toContain('skipDuplicate: true');
+    expect(marketplace).toContain('needs: publish-open-vsx');
+    expect(marketplace).toContain('environment: vscode-marketplace');
+    expect(marketplace).toContain('contents: read');
+    expect(marketplace).toContain('id-token: write');
+    expect(marketplace).toContain('name: vscode-extension');
+    expect(marketplace).toContain('Expected exactly one VSIX package');
+    expect(marketplace).toContain('@vscode/vsce@4.1.1 publish --oidc --packagePath "$VSIX_PATH" --skip-duplicate');
+    expect(marketplace).not.toContain('HaaLeo/');
+    expect(githubRelease).toContain('needs: publish-marketplace');
+    expect(release.match(/id-token: write/g)).toHaveLength(1);
+    expect(release).not.toMatch(/VS_MARKETPLACE_TOKEN|VSCE_PAT/);
+  });
+
+  test('release and test downloads use the updated artifact action', () => {
+    for (const workflowName of ['release.yml', 'test.yml']) {
+      const workflow = readWorkflow(workflowName);
+      expect(workflow).toContain('actions/download-artifact@v8.0.2');
+      expect(workflow).not.toContain('actions/download-artifact@v6');
+    }
+  });
+
   test('desktop store workflow publishes Tauri packages from reusable releases', () => {
     const workflow = readWorkflow('publish-desktop-stores.yml');
     expect(workflow).toContain('workflow_call:');
