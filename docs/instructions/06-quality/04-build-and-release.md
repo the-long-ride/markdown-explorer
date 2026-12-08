@@ -85,6 +85,26 @@ The 22.04 build is intended to run on Ubuntu 22.04 and newer releases, including
 
 See [Tauri AppImage limitations](https://v2.tauri.app/distribute/appimage/#limitations) and the [catalog failure report](https://github.com/AppImage/appimage.github.io/pull/9103#issuecomment-5903483585).
 
+## VS Code Marketplace Trusted Publishing
+
+The release workflow publishes the existing VSIX to Open VSX first (using `OPEN_VSX_TOKEN` or `OVSX_PAT`), then to Visual Studio Marketplace with GitHub OIDC using a pinned `@vscode/vsce` CLI. Only the Marketplace publishing job has `id-token: write`. GitHub Release creation and desktop store publishing wait for both extension registries.
+
+Before the first OIDC release, create the GitHub environment `vscode-marketplace` in repository settings. Restrict deployments to the release tags (`v*.*.*`) and the protected default branch (`main`) if manual dispatch from that branch is needed. Configure any required reviewers according to the release approval policy.
+
+In the [Visual Studio Marketplace publisher management page](https://marketplace.visualstudio.com/manage/publishers/), open the `the-long-ride` publisher, select Trusted Publishing, and create a policy:
+
+| Field | Value |
+|---|---|
+| Policy name | Markdown Explorer release |
+| Repository owner | `the-long-ride` |
+| Repository | `markdown-explorer` |
+| Workflow | `release.yml` |
+| Environment | `vscode-marketplace` |
+
+The Marketplace job downloads the already built VSIX and uses `vsce publish --oidc --packagePath ... --skip-duplicate` without a PAT fallback. Verify a successful OIDC publish of a new extension version before deleting or revoking the obsolete Marketplace PAT secrets (`VS_MARKETPLACE_TOKEN` / `VSCE_PAT`). Keep the Open VSX and desktop store credentials.
+
+See [VS Code secure automated publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#publish-with-github-actions-and-trusted-publishing).
+
 ## Release verification
 
 1. Run `pnpm run sync-versions` and verify no intended target remains on an older application version.

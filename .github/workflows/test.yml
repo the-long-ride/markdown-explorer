@@ -96,7 +96,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Download blob reports
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8.0.2
         with:
           pattern: vitest-blob-*
           path: blob-reports
