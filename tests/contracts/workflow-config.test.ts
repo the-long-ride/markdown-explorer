@@ -113,7 +113,7 @@ describe('GitHub Actions workflow contracts', () => {
     expect(workflow).toContain('overwrite_files: true');
   });
 
-  test('extension publishing isolates Marketplace OIDC and preserves release gates', () => {
+  test('extension publishing isolates registry OIDC and preserves release gates', () => {
     const release = readWorkflow('release.yml');
     const openVsx = release.slice(
       release.indexOf('\n  publish-open-vsx:'),
@@ -129,9 +129,14 @@ describe('GitHub Actions workflow contracts', () => {
     );
 
     expect(openVsx).toContain('needs: [build-vscode, build-electron-desktop, build-tauri-desktop]');
-    expect(openVsx).toContain('HaaLeo/publish-vscode-extension@v2');
-    expect(openVsx).toContain('secrets.OPEN_VSX_TOKEN || secrets.OVSX_PAT');
-    expect(openVsx).toContain('skipDuplicate: true');
+    expect(openVsx).toContain('environment: open-vsx');
+    expect(openVsx).toContain('contents: read');
+    expect(openVsx).toContain('id-token: write');
+    expect(openVsx).toContain('name: vscode-extension');
+    expect(openVsx).toContain('Expected exactly one VSIX package');
+    expect(openVsx).toContain(
+      'ovsx@1.4.0 publish "$VSIX_PATH" --trusted-publishing --skip-duplicate',
+    );
     expect(marketplace).toContain('needs: publish-open-vsx');
     expect(marketplace).toContain('environment: vscode-marketplace');
     expect(marketplace).toContain('contents: read');
@@ -139,10 +144,10 @@ describe('GitHub Actions workflow contracts', () => {
     expect(marketplace).toContain('name: vscode-extension');
     expect(marketplace).toContain('Expected exactly one VSIX package');
     expect(marketplace).toContain('@vscode/vsce@4.1.1 publish --oidc --packagePath "$VSIX_PATH" --skip-duplicate');
-    expect(marketplace).not.toContain('HaaLeo/');
     expect(githubRelease).toContain('needs: publish-marketplace');
-    expect(release.match(/id-token: write/g)).toHaveLength(1);
-    expect(release).not.toMatch(/VS_MARKETPLACE_TOKEN|VSCE_PAT/);
+    expect(release.match(/id-token: write/g)).toHaveLength(2);
+    expect(release).not.toContain('HaaLeo/');
+    expect(release).not.toMatch(/OPEN_VSX_TOKEN|OVSX_PAT|VS_MARKETPLACE_TOKEN|VSCE_PAT/);
   });
 
   test('release and test downloads use the updated artifact action', () => {

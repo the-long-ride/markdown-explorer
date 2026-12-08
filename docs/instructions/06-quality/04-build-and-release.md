@@ -85,11 +85,31 @@ The 22.04 build is intended to run on Ubuntu 22.04 and newer releases, including
 
 See [Tauri AppImage limitations](https://v2.tauri.app/distribute/appimage/#limitations) and the [catalog failure report](https://github.com/AppImage/appimage.github.io/pull/9103#issuecomment-5903483585).
 
-## VS Code Marketplace Trusted Publishing
+## Extension registry Trusted Publishing
 
-The release workflow publishes the existing VSIX to Open VSX first (using `OPEN_VSX_TOKEN` or `OVSX_PAT`), then to Visual Studio Marketplace with GitHub OIDC using a pinned `@vscode/vsce` CLI. Only the Marketplace publishing job has `id-token: write`. GitHub Release creation and desktop store publishing wait for both extension registries.
+The release workflow publishes the same prebuilt VSIX to Open VSX first using the pinned `ovsx` CLI and then to Visual Studio Marketplace using the pinned `@vscode/vsce` CLI. Both use GitHub OIDC, with `id-token: write` restricted to the two publishing jobs. GitHub Release creation and desktop store publishing wait for both registries.
 
-Before the first OIDC release, create the GitHub environment `vscode-marketplace` in repository settings. Restrict deployments to the release tags (`v*.*.*`) and the protected default branch (`main`) if manual dispatch from that branch is needed. Configure any required reviewers according to the release approval policy.
+Before the first OIDC release, create the GitHub environments `open-vsx` and `vscode-marketplace` in repository settings. Restrict deployments to the release tags (`v*.*.*`) and the protected default branch (`main`) if manual dispatch from that branch is needed. Configure any required reviewers according to the release approval policy.
+
+### Open VSX
+
+Sign in as an owner of the namespace with a signed Publisher Agreement and an existing active version of the extension. In [Open VSX Trusted Publishers](https://open-vsx.org/user-settings/trusted-publishers), register the GitHub Actions workflow:
+
+| Field | Value |
+|---|---|
+| Namespace | `the-long-ride` |
+| Extension | `vscode-extension-markdown-explorer` |
+| Provider | GitHub Actions |
+| Organization or user name | `the-long-ride` |
+| Repository name | `markdown-explorer` |
+| Workflow filename | `release.yml` |
+| Environment name | `open-vsx` |
+
+The job runs `ovsx publish <file.vsix> --trusted-publishing --skip-duplicate`. No PAT argument or `OVSX_PAT` environment variable is supplied. After a successful OIDC publish of a new version (look for the trusted publisher marker on the published version), remove obsolete `OPEN_VSX_TOKEN` / `OVSX_PAT` GitHub secrets and revoke any access tokens used only for this workflow.
+
+See [Open VSX Trusted Publishing](https://github.com/eclipse-openvsx/openvsx/wiki/Trusted-Publishing).
+
+### VS Code Marketplace
 
 In the [Visual Studio Marketplace publisher management page](https://marketplace.visualstudio.com/manage/publishers/), open the `the-long-ride` publisher, select Trusted Publishing, and create a policy:
 
@@ -101,7 +121,7 @@ In the [Visual Studio Marketplace publisher management page](https://marketplace
 | Workflow | `release.yml` |
 | Environment | `vscode-marketplace` |
 
-The Marketplace job downloads the already built VSIX and uses `vsce publish --oidc --packagePath ... --skip-duplicate` without a PAT fallback. Verify a successful OIDC publish of a new extension version before deleting or revoking the obsolete Marketplace PAT secrets (`VS_MARKETPLACE_TOKEN` / `VSCE_PAT`). Keep the Open VSX and desktop store credentials.
+The Marketplace job downloads the already built VSIX and uses `vsce publish --oidc --packagePath ... --skip-duplicate` without a PAT fallback. Verify a successful OIDC publish of a new extension version before deleting or revoking the obsolete Marketplace PAT secrets (`VS_MARKETPLACE_TOKEN` / `VSCE_PAT`). Keep the desktop store and Tauri signing credentials.
 
 See [VS Code secure automated publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#publish-with-github-actions-and-trusted-publishing).
 

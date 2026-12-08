@@ -305,32 +305,25 @@ jobs:
             tauri/target/release/bundle/macos/*.app.tar.gz.sig
 
   publish-open-vsx:
-    name: Publish VSIX to Open VSX
+    name: Publish VSIX to Open VSX (OIDC)
     needs: [build-vscode, build-electron-desktop, build-tauri-desktop]
     runs-on: ubuntu-latest
+    environment: open-vsx
     permissions:
       contents: read
+      id-token: write
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-
-      - name: Verify Open VSX Token
-        shell: bash
-        env:
-          OPEN_VSX_TOKEN: ${{ secrets.OPEN_VSX_TOKEN || secrets.OVSX_PAT }}
-        run: |
-          if [ -z "$OPEN_VSX_TOKEN" ]; then
-            echo "::error::Set OPEN_VSX_TOKEN (or OVSX_PAT) repository secret to publish to Open VSX."
-            exit 1
-          fi
-
       - name: Download VSIX Artifact
         uses: actions/download-artifact@v8.0.2
         with:
           name: vscode-extension
           path: ./release-artifacts/vscode
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
 
       - name: Locate VSIX Package
         id: vsix
@@ -348,11 +341,9 @@ jobs:
           printf 'path=%s\n' "${files[0]}" >> "$GITHUB_OUTPUT"
 
       - name: Publish VSIX to Open VSX
-        uses: HaaLeo/publish-vscode-extension@v2
-        with:
-          pat: ${{ secrets.OPEN_VSX_TOKEN || secrets.OVSX_PAT }}
-          extensionFile: ${{ steps.vsix.outputs.path }}
-          skipDuplicate: true
+        env:
+          VSIX_PATH: ${{ steps.vsix.outputs.path }}
+        run: npx --yes ovsx@1.4.0 publish "$VSIX_PATH" --trusted-publishing --skip-duplicate
 
   publish-marketplace:
     name: Publish VSIX to VS Code Marketplace (OIDC)
